@@ -3,6 +3,7 @@ import '../models/product.dart';
 import 'database_service.dart';
 
 // Bill wrapper for analytics (uses Transaction internally)
+// Bill wrapper for analytics (uses Transaction internally)
 class Bill {
   final String id;
   final DateTime datetime;
@@ -20,7 +21,12 @@ class Bill {
     return Bill(
       id: t.id,
       datetime: t.timestamp,
-      items: t.items.map((ci) => BillItem(barcode: ci.barcode, qty: ci.quantity.toDouble(), lineTotal: (ci.unitPrice * ci.quantity).toInt())).toList(),
+      items: t.items.map((ci) => BillItem(
+        barcode: ci.productId,
+        name: ci.productName ?? 'Unknown',
+        qty: ci.quantity,
+        lineTotal: ci.total
+      )).toList(),
       total: t.totalAmount,
     );
   }
@@ -28,10 +34,16 @@ class Bill {
 
 class BillItem {
   final String barcode;
+  final String name;
   final double qty;
   final int lineTotal;
 
-  BillItem({required this.barcode, required this.qty, required this.lineTotal});
+  BillItem({
+    required this.barcode,
+    required this.name,
+    required this.qty,
+    required this.lineTotal
+  });
 }
 
 class AnalyticsService {
@@ -55,21 +67,24 @@ class AnalyticsService {
     for (var bill in bills) {
       for (var item in bill.items) {
         final product = _db.getProductByBarcode(item.barcode);
-        if (product != null) {
-          final metric = productMetrics.putIfAbsent(
-            item.barcode,
-            () => ProductSaleMetric(
-              barcode: item.barcode,
-              name: product.name,
-              category: product.brand ?? 'Uncategorized',
-              quantitySold: 0,
-              totalRevenue: 0,
-              unit: product.unit,
-            ),
-          );
-          metric.quantitySold += item.qty;
-          metric.totalRevenue += item.lineTotal;
-        }
+        // Use live product data if available, otherwise use snapshot or defaults
+        final name = product?.name ?? item.name;
+        final category = product?.brand ?? 'Uncategorized';
+        final unit = product?.unit ?? 'units';
+        
+        final metric = productMetrics.putIfAbsent(
+          item.barcode,
+          () => ProductSaleMetric(
+            barcode: item.barcode,
+            name: name,
+            category: category,
+            quantitySold: 0,
+            totalRevenue: 0,
+            unit: unit,
+          ),
+        );
+        metric.quantitySold += item.qty;
+        metric.totalRevenue += item.lineTotal;
       }
     }
 
@@ -220,27 +235,30 @@ class AnalyticsService {
     for (var bill in bills) {
       for (var item in bill.items) {
         final product = _db.getProductByBarcode(item.barcode);
-        if (product != null) {
-          // Estimate cost as 65% of selling price (conservative estimate for retail)
-          final estimatedCost = (item.lineTotal * 0.65).toInt();
-          final estimatedProfit = item.lineTotal - estimatedCost;
+        
+        // Use live name or snapshot
+        final name = product?.name ?? item.name;
+        
+        // Estimate cost as 65% of selling price (conservative estimate for retail)
+        // If product missing, we assume same ratio
+        final estimatedCost = (item.lineTotal * 0.65).toInt();
+        final estimatedProfit = item.lineTotal - estimatedCost;
 
-          final metric = profitMetrics.putIfAbsent(
-            item.barcode,
-            () => ProfitMetric(
-              barcode: item.barcode,
-              name: product.name,
-              quantitySold: 0,
-              totalRevenue: 0,
-              estimatedCost: 0,
-              estimatedProfit: 0,
-            ),
-          );
-          metric.quantitySold += item.qty;
-          metric.totalRevenue += item.lineTotal.toInt();
-          metric.estimatedCost += estimatedCost;
-          metric.estimatedProfit += estimatedProfit;
-        }
+        final metric = profitMetrics.putIfAbsent(
+          item.barcode,
+          () => ProfitMetric(
+            barcode: item.barcode,
+            name: name,
+            quantitySold: 0,
+            totalRevenue: 0,
+            estimatedCost: 0,
+            estimatedProfit: 0,
+          ),
+        );
+        metric.quantitySold += item.qty;
+        metric.totalRevenue += item.lineTotal.toInt();
+        metric.estimatedCost += estimatedCost;
+        metric.estimatedProfit += estimatedProfit;
       }
     }
 
@@ -262,19 +280,19 @@ class AnalyticsService {
     for (var bill in bills) {
       for (var item in bill.items) {
         final product = _db.getProductByBarcode(item.barcode);
-        if (product != null) {
-          final category = product.brand ?? 'Uncategorized';
-          final metric = categoryMetrics.putIfAbsent(
-            category,
-            () => CategoryMetric(
-              category: category,
-              totalRevenue: 0,
-              quantitySold: 0,
-            ),
-          );
-          metric.totalRevenue += item.lineTotal;
-          metric.quantitySold += item.qty;
-        }
+        // Handle missing product category
+        final category = product?.brand ?? 'Uncategorized';
+        
+        final metric = categoryMetrics.putIfAbsent(
+          category,
+          () => CategoryMetric(
+            category: category,
+            totalRevenue: 0,
+            quantitySold: 0,
+          ),
+        );
+        metric.totalRevenue += item.lineTotal;
+        metric.quantitySold += item.qty;
       }
     }
 

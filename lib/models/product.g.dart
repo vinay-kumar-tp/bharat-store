@@ -103,13 +103,14 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
       quantity: fields[1] as double,
       pricePerUnit: fields[2] as int,
       addedAt: fields[3] as DateTime?,
+      productName: fields[4] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, CartItem obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.productId)
       ..writeByte(1)
@@ -117,7 +118,9 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
       ..writeByte(2)
       ..write(obj.pricePerUnit)
       ..writeByte(3)
-      ..write(obj.addedAt);
+      ..write(obj.addedAt)
+      ..writeByte(4)
+      ..write(obj.productName);
   }
 
   @override
@@ -149,13 +152,15 @@ class TransactionAdapter extends TypeAdapter<Transaction> {
       timestamp: fields[4] as DateTime?,
       notes: fields[5] as String?,
       customerId: fields[6] as String?,
+      paymentMethod: fields[7] as String?,
+      externalTransactionId: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Transaction obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -169,7 +174,11 @@ class TransactionAdapter extends TypeAdapter<Transaction> {
       ..writeByte(5)
       ..write(obj.notes)
       ..writeByte(6)
-      ..write(obj.customerId);
+      ..write(obj.customerId)
+      ..writeByte(7)
+      ..write(obj.paymentMethod)
+      ..writeByte(8)
+      ..write(obj.externalTransactionId);
   }
 
   @override

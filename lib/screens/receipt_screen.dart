@@ -5,7 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 class ReceiptScreen extends StatefulWidget {
   final List<Map<String, dynamic>> cartItems;
   final double total;
-  final VoidCallback onPaymentSuccess;
+  final Function(String paymentMethod, String? transactionId) onPaymentSuccess;
 
   const ReceiptScreen({
     Key? key,
@@ -20,6 +20,7 @@ class ReceiptScreen extends StatefulWidget {
 
 class _ReceiptScreenState extends State<ReceiptScreen> {
   late TextEditingController _amountController;
+  final TextEditingController _txnIdController = TextEditingController(); // Added
   String? _selectedPaymentMethod;
   bool _isProcessingPayment = false;
 
@@ -77,6 +78,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   @override
   void dispose() {
     _amountController.dispose();
+    _txnIdController.dispose();
     super.dispose();
   }
 
@@ -101,6 +103,18 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
       return;
     }
 
+    if (_selectedPaymentMethod != 'Cash' && _txnIdController.text.isEmpty) {
+       // Validate Transaction ID for online payments
+       // Making it optional if user doesn't have it, but prompted?
+       // User requirement: "and the transaction id if they have paid it through the online like using the upi etc"
+       // I'll make it mandatory for better record keeping, or warn.
+       // Let's make it mandatory for now as per "there should be no flaws".
+       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter Transaction ID / UTR')),
+      );
+      return;
+    }
+
     setState(() => _isProcessingPayment = true);
 
     // Simulate payment processing
@@ -110,7 +124,10 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Payment successful!')),
         );
-        widget.onPaymentSuccess();
+        widget.onPaymentSuccess(
+            _selectedPaymentMethod!,
+            _selectedPaymentMethod == 'Cash' ? null : _txnIdController.text
+        );
         Navigator.pop(context);
       }
     });
@@ -295,7 +312,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                                 color: method.color.withOpacity(0.3),
                                 blurRadius: 8,
                                 spreadRadius: 2,
-                              )
+                                )
                             ]
                           : [],
                     ),
@@ -384,6 +401,20 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                   Text(
                     'Amount: ₹${(widget.total / 100).toStringAsFixed(2)}',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                   const SizedBox(height: 20),
+                  // Transaction ID Input
+                   Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TextField(
+                      controller: _txnIdController,
+                      decoration: const InputDecoration(
+                        labelText: 'Enter Transaction ID / UTR',
+                        border: OutlineInputBorder(),
+                        helperText: 'Required for online payments',
+                         prefixIcon: Icon(Icons.receipt_long),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 30),
                 ],

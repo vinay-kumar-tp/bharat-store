@@ -179,11 +179,15 @@ class CartItem extends HiveObject {
   @HiveField(3)
   late DateTime addedAt;
 
+  @HiveField(4)
+  String? productName;
+
   CartItem({
     required this.productId,
     required this.quantity,
     required this.pricePerUnit,
     DateTime? addedAt,
+    this.productName,
   }) {
     this.addedAt = addedAt ?? DateTime.now();
   }
@@ -221,6 +225,12 @@ class Transaction extends HiveObject {
   @HiveField(6)
   String? customerId; // optional for CRM
 
+  @HiveField(7)
+  String? paymentMethod;
+
+  @HiveField(8)
+  String? externalTransactionId;
+
   Transaction({
     String? id,
     required this.items,
@@ -229,6 +239,8 @@ class Transaction extends HiveObject {
     DateTime? timestamp,
     this.notes,
     this.customerId,
+    this.paymentMethod,
+    this.externalTransactionId,
   }) {
     this.id = id ?? const Uuid().v4();
     this.timestamp = timestamp ?? DateTime.now();

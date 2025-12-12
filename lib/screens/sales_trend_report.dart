@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../services/analytics_service.dart';
 
@@ -14,103 +15,140 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    
     return Scaffold(
       appBar: AppBar(title: const Text('Sales Trend')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: FutureBuilder<SalesTrend>(
-          future: _analytics.getSalesTrend(days: widget.days, period: TrendPeriod.daily),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (!snapshot.hasData) {
-              return Center(child: Text('No data', style: TextStyle(color: Colors.grey[600])));
-            }
-            final trend = snapshot.data!;
-            return Column(
+      body: FutureBuilder<SalesTrend>(
+        future: _analytics.getSalesTrend(days: widget.days, period: TrendPeriod.daily),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+             return Center(child: Text('Error: ${snapshot.error}'));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: Text('No data'));
+          }
+
+          final trend = snapshot.data!;
+          // Prepare data for chart
+          // We only take the last 7 items if list is long to avoid overcrowding the bar chart
+          final metricsToShow = trend.dailyMetrics.length > 10 
+              ? trend.dailyMetrics.sublist(trend.dailyMetrics.length - 10) 
+              : trend.dailyMetrics;
+          
+          final maxRevenue = metricsToShow.fold<int>(0, (max, m) => m.totalRevenue > max ? m.totalRevenue : max);
+
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Card(
+                // Summary Card
+                 Card(
+                  color: theme.colorScheme.primaryContainer,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Total Revenue', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                        Text('Total Revenue', style: theme.textTheme.labelMedium),
+                        const SizedBox(height: 4),
                         Text(
                           '₹${(trend.totalRevenue / 100).toStringAsFixed(0)}',
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.green),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Column(
-                              children: [
-                                const Text('Avg/Day', style: TextStyle(color: Colors.grey, fontSize: 11)),
-                                Text('₹${(trend.averageRevenue / 100).toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                            Column(
-                              children: [
-                                const Text('Total Bills', style: TextStyle(color: Colors.grey, fontSize: 11)),
-                                Text(trend.billCount.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                            Column(
-                              children: [
-                                const Text('Days', style: TextStyle(color: Colors.grey, fontSize: 11)),
-                                Text(widget.days.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                          ],
+                          style: theme.textTheme.headlineLarge?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                const Text('Daily Revenue', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 12),
-                ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: trend.dailyMetrics.length,
-                  itemBuilder: (context, index) {
-                    final metric = trend.dailyMetrics[index];
-                    final maxRevenue = trend.dailyMetrics.fold<int>(0, (max, m) => m.totalRevenue > max ? m.totalRevenue : max);
-                    final percentage = maxRevenue > 0 ? (metric.totalRevenue / maxRevenue) : 0.0;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(metric.label, style: const TextStyle(fontSize: 12)),
-                              Text('₹${(metric.totalRevenue / 100).toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: percentage.toDouble(),
-                              minHeight: 8,
-                              backgroundColor: Colors.grey[300],
-                              valueColor: const AlwaysStoppedAnimation(Colors.blue),
+                const SizedBox(height: 24),
+                
+                // Chart Section
+                Text('Revenue Trend (Last ${metricsToShow.length} Days)', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: Card(
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.grey.withOpacity(0.2))),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: BarChart(
+                        BarChartData(
+                          alignment: BarChartAlignment.spaceAround,
+                          maxY: (maxRevenue * 1.2).toDouble(),
+                          barTouchData: BarTouchData(
+                            enabled: true,
+                            touchTooltipData: BarTouchTooltipData(
+                              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                                return BarTooltipItem(
+                                  metricsToShow[group.x.toInt()].label + '\n',
+                                  const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                  children: [
+                                    TextSpan(
+                                      text: '₹${(rod.toY / 100).toStringAsFixed(0)}',
+                                      style: const TextStyle(color: Colors.yellow),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
-                        ],
+                          titlesData: FlTitlesData(
+                            show: true,
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (double value, TitleMeta meta) {
+                                  if (value < 0 || value >= metricsToShow.length) return const SizedBox();
+                                  // Show simple label (e.g. "12 Dec")
+                                  // Taking first 3 chars or splitting
+                                  final label = metricsToShow[value.toInt()].label.split(' ')[0]; 
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(label, style: const TextStyle(fontSize: 10)),
+                                  );
+                                },
+                              ),
+                            ),
+                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          ),
+                          borderData: FlBorderData(show: false),
+                          gridData: const FlGridData(show: false),
+                          barGroups: metricsToShow.asMap().entries.map((entry) {
+                            return BarChartGroupData(
+                              x: entry.key,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: entry.value.totalRevenue.toDouble(),
+                                  color: theme.colorScheme.primary,
+                                  width: 16,
+                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                                  backDrawRodData: BackgroundBarChartRodData(
+                                    show: true,
+                                    toY: (maxRevenue * 1.2).toDouble(),
+                                    color: theme.colorScheme.surface,
+                                  ),
+                                ),
+                              ],
+                            );
+                          }).toList(),
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ],
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

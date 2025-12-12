@@ -107,7 +107,7 @@ class PdfExportService {
                 ],
               ),
               ...topSellers.take(5).map((item) => pw.TableRow(children: [
-                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(item.productName, style: pw.TextStyle(fontSize: 9))),
+                    pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(item.name, style: pw.TextStyle(fontSize: 9))),
                     pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('${item.quantitySold.toStringAsFixed(1)} ${item.unit}', style: pw.TextStyle(fontSize: 9))),
                     pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('₹${(item.totalRevenue / 100).toStringAsFixed(0)}', style: pw.TextStyle(fontSize: 9))),
                   ])),
@@ -132,9 +132,9 @@ class PdfExportService {
                   ],
                 ),
                 ...lowStock.take(5).map((item) => pw.TableRow(children: [
-                      pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(item.productName, style: pw.TextStyle(fontSize: 9))),
-                      pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('${item.currentStock} ${item.unit}', style: pw.TextStyle(fontSize: 9))),
-                      pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(item.daySinceLastSale == null ? 'Dead Stock' : 'Slow Moving', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(item.name, style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('${item.currentStock.toStringAsFixed(1)} ${item.unit}', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(item.isDead ? 'Dead Stock' : 'Slow Moving', style: pw.TextStyle(fontSize: 9))),
                     ])),
               ],
             ),

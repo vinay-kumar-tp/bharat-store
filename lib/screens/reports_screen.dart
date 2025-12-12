@@ -8,6 +8,7 @@ import 'sales_trend_report.dart';
 import 'profit_insights_report.dart';
 import 'category_performance_report.dart';
 import 'reorder_suggestions_screen.dart';
+import 'transaction_history_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({Key? key}) : super(key: key);
@@ -217,6 +218,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       context,
                       MaterialPageRoute(
                         builder: (_) => CategoryPerformanceReport(days: selectedDays),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _reportCard(
+                    title: '📜 Transaction History',
+                    description: 'View and manage past sales records',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const TransactionHistoryScreen(),
                       ),
                     ),
                   ),

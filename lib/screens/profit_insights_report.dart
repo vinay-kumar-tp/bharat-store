@@ -97,7 +97,7 @@ class _ProfitInsightsReportState extends State<ProfitInsightsReport> {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text('Margin', style: TextStyle(color: Colors.grey[600], fontSize: 11)),
-                                    final margin = item.totalRevenue > 0 ? ((item.estimatedProfit / item.totalRevenue) * 100) : 0;
+                                    Text('${margin.toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.bold)),
                                   ],
                                 ),
                               ],

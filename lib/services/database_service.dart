@@ -5,10 +5,14 @@ class DatabaseService {
   static const String productBoxName = 'products';
   static const String cartBoxName = 'cart';
   static const String transactionBoxName = 'transactions';
+  static const String settingsBoxName = 'settings'; // New
 
   late Box<Product> _productBox;
   late Box<CartItem> _cartBox;
   late Box<Transaction> _transactionBox;
+  late Box _settingsBox;
+
+  Box<Product> get productBox => _productBox; // Expose for ValueListenableBuilder
 
   DatabaseService._();
 
@@ -57,9 +61,31 @@ class DatabaseService {
       _productBox = await Hive.openBox<Product>(productBoxName);
       _cartBox = await Hive.openBox<CartItem>(cartBoxName);
       _transactionBox = await Hive.openBox<Transaction>(transactionBoxName);
+      _settingsBox = await Hive.openBox(settingsBoxName);
     } catch (e) {
       throw Exception('Failed to initialize database: $e');
     }
+  }
+
+  // ============ SETTINGS & PROFILE OPERATIONS ============
+  Future<void> saveStoreProfile(Map<String, dynamic> profile) async {
+    await _settingsBox.put('store_profile', profile);
+  }
+
+  Map<String, dynamic>? getStoreProfile() {
+    final data = _settingsBox.get('store_profile');
+    if (data != null) {
+      return Map<String, dynamic>.from(data);
+    }
+    return null;
+  }
+
+  Future<void> saveLanguage(String languageCode) async {
+    await _settingsBox.put('language', languageCode);
+  }
+
+  String getLanguage() {
+    return _settingsBox.get('language', defaultValue: 'en');
   }
 
   // ============ PRODUCT OPERATIONS ============

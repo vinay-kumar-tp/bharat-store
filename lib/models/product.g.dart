@@ -1,0 +1,184 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'product.dart';
+
+// **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
+
+class ProductAdapter extends TypeAdapter<Product> {
+  @override
+  final int typeId = 0;
+
+  @override
+  Product read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return Product(
+      id: fields[0] as String?,
+      barcode: fields[1] as String,
+      sku: fields[2] as String?,
+      name: fields[3] as String,
+      brand: fields[4] as String?,
+      description: fields[5] as String?,
+      unit: fields[6] as String,
+      defaultPrice: fields[7] as int,
+      taxRate: fields[8] as double?,
+      quantityInStock: fields[9] as double,
+      images: (fields[10] as List).cast<String>(),
+      source: fields[11] as ProductSource,
+      createdAt: fields[12] as DateTime?,
+      updatedAt: fields[13] as DateTime?,
+      ingredients: fields[14] as String?,
+      nutritionScore: fields[15] as String?,
+      ecoScore: fields[16] as String?,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, Product obj) {
+    writer
+      ..writeByte(17)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.barcode)
+      ..writeByte(2)
+      ..write(obj.sku)
+      ..writeByte(3)
+      ..write(obj.name)
+      ..writeByte(4)
+      ..write(obj.brand)
+      ..writeByte(5)
+      ..write(obj.description)
+      ..writeByte(6)
+      ..write(obj.unit)
+      ..writeByte(7)
+      ..write(obj.defaultPrice)
+      ..writeByte(8)
+      ..write(obj.taxRate)
+      ..writeByte(9)
+      ..write(obj.quantityInStock)
+      ..writeByte(10)
+      ..write(obj.images)
+      ..writeByte(11)
+      ..write(obj.source)
+      ..writeByte(12)
+      ..write(obj.createdAt)
+      ..writeByte(13)
+      ..write(obj.updatedAt)
+      ..writeByte(14)
+      ..write(obj.ingredients)
+      ..writeByte(15)
+      ..write(obj.nutritionScore)
+      ..writeByte(16)
+      ..write(obj.ecoScore);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProductAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class CartItemAdapter extends TypeAdapter<CartItem> {
+  @override
+  final int typeId = 1;
+
+  @override
+  CartItem read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return CartItem(
+      productId: fields[0] as String,
+      quantity: fields[1] as double,
+      pricePerUnit: fields[2] as int,
+      addedAt: fields[3] as DateTime?,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, CartItem obj) {
+    writer
+      ..writeByte(4)
+      ..writeByte(0)
+      ..write(obj.productId)
+      ..writeByte(1)
+      ..write(obj.quantity)
+      ..writeByte(2)
+      ..write(obj.pricePerUnit)
+      ..writeByte(3)
+      ..write(obj.addedAt);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CartItemAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class TransactionAdapter extends TypeAdapter<Transaction> {
+  @override
+  final int typeId = 2;
+
+  @override
+  Transaction read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return Transaction(
+      id: fields[0] as String?,
+      items: (fields[1] as List).cast<CartItem>(),
+      totalAmount: fields[2] as int,
+      taxAmount: fields[3] as int,
+      timestamp: fields[4] as DateTime?,
+      notes: fields[5] as String?,
+      customerId: fields[6] as String?,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, Transaction obj) {
+    writer
+      ..writeByte(7)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.items)
+      ..writeByte(2)
+      ..write(obj.totalAmount)
+      ..writeByte(3)
+      ..write(obj.taxAmount)
+      ..writeByte(4)
+      ..write(obj.timestamp)
+      ..writeByte(5)
+      ..write(obj.notes)
+      ..writeByte(6)
+      ..write(obj.customerId);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TransactionAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}

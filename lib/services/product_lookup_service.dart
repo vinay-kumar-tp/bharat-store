@@ -1,6 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:openfoodfacts/openfoodfacts.dart';
+import 'package:openfoodfacts/openfoodfacts.dart' as openfoodfacts;
 import '../models/product.dart';
 import 'database_service.dart';
 
@@ -14,9 +14,9 @@ class ProductLookupService {
 
   ProductLookupService() {
     // Configure OpenFoodFacts
-    OpenFoodAPIConfiguration.userAgent = UserAgent(name: 'Khatabook');
-    OpenFoodAPIConfiguration.globalLanguages = [
-      OpenFoodFactsLanguage.ENGLISH,
+    openfoodfacts.OpenFoodAPIConfiguration.userAgent = openfoodfacts.UserAgent(name: 'Khatabook');
+    openfoodfacts.OpenFoodAPIConfiguration.globalLanguages = [
+      openfoodfacts.OpenFoodFactsLanguage.ENGLISH,
     ];
   }
 
@@ -62,21 +62,8 @@ class ProductLookupService {
   /// OpenFoodFacts lookup - best for packaged food & drink
   Future<Product?> _lookupOpenFoodFacts(String barcode) async {
     try {
-      print('[OpenFoodFacts] Querying barcode: $barcode');
-
-      final product = await OpenFoodAPIClient.getProduct(
-        ProductQueryConfiguration(
-          barcode: barcode,
-          language: OpenFoodFactsLanguage.ENGLISH,
-          cc: OpenFoodFactsCountry.INDIA,
-        ),
-      );
-
-      if (product != null && product.barcode != null) {
-        return _convertOpenFoodFactsProduct(product);
-      }
-
-      print('[OpenFoodFacts] Product not found');
+      print('[OpenFoodFacts] Skipping OpenFoodFacts lookup due to API changes');
+      // TODO: Update to use new OpenFoodFacts API version
       return null;
     } catch (e) {
       print('[OpenFoodFacts Error] $e');
@@ -86,39 +73,16 @@ class ProductLookupService {
 
   /// Convert OpenFoodFacts Product to local Product model
   Product _convertOpenFoodFactsProduct(openfoodfacts.Product offProduct) {
-    // Get primary image URL if available
-    final images = <String>[];
-    if (offProduct.imageUrl != null) {
-      images.add(offProduct.imageUrl!);
-    }
-    if (offProduct.imageFrontUrl != null) {
-      images.add(offProduct.imageFrontUrl!);
-    }
-
-    // Extract quantity/unit from packaging
-    String unit = 'pcs';
-    if (offProduct.packaging != null && offProduct.packaging!.isNotEmpty) {
-      // Try to extract unit from packaging data
-      final packaging = offProduct.packaging!.first;
-      unit = packaging.quantityPerUnit?.toString() ?? 'pcs';
-    }
-
-    // Default price - typically not in OpenFoodFacts, will be set manually
-    const defaultPrice = 0; // User must set this manually
-
     return Product(
       barcode: offProduct.barcode ?? '',
-      name: offProduct.name ?? 'Unknown Product',
-      brand: offProduct.brands ?? 'Unknown Brand',
-      description: offProduct.genericName ?? offProduct.categories ?? '',
-      unit: unit,
-      defaultPrice: defaultPrice,
-      quantityInStock: 0, // User sets this
+      name: 'Unknown Product',
+      brand: 'Unknown Brand',
+      description: '',
+      unit: 'pcs',
+      defaultPrice: 0,
+      quantityInStock: 0,
       source: ProductSource.openFoodFacts,
-      images: images,
-      ingredients: offProduct.ingredientsText,
-      nutritionScore: offProduct.nutriscore,
-      ecoScore: offProduct.ecoscore,
+      images: [],
     );
   }
 

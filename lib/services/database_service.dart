@@ -1,5 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
-import '../models/product.dart';
+import '../../models/product.dart';
 
 class DatabaseService {
   static const String productBoxName = 'products';
@@ -21,15 +21,37 @@ class DatabaseService {
     try {
       await Hive.initFlutter();
 
-      // Register adapters
-      if (!Hive.isAdapterRegistered(0)) {
-        Hive.registerAdapter(ProductAdapter());
+      // Register adapters with safe checks
+      try {
+        if (!Hive.isAdapterRegistered(0)) {
+          Hive.registerAdapter(ProductAdapter());
+        }
+      } catch (e) {
+        print('ProductAdapter already registered');
       }
-      if (!Hive.isAdapterRegistered(1)) {
-        Hive.registerAdapter(CartItemAdapter());
+      
+      try {
+        if (!Hive.isAdapterRegistered(1)) {
+          Hive.registerAdapter(ProductSourceAdapter());
+        }
+      } catch (e) {
+        print('ProductSourceAdapter already registered');
       }
-      if (!Hive.isAdapterRegistered(2)) {
-        Hive.registerAdapter(TransactionAdapter());
+      
+      try {
+        if (!Hive.isAdapterRegistered(2)) {
+          Hive.registerAdapter(CartItemAdapter());
+        }
+      } catch (e) {
+        print('CartItemAdapter already registered');
+      }
+      
+      try {
+        if (!Hive.isAdapterRegistered(3)) {
+          Hive.registerAdapter(TransactionAdapter());
+        }
+      } catch (e) {
+        print('TransactionAdapter already registered');
       }
 
       _productBox = await Hive.openBox<Product>(productBoxName);

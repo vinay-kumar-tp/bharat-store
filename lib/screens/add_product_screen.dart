@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../models/product.dart';
-import '../services/database_service.dart';
-import '../services/product_lookup_service.dart';
+import '../../models/product.dart';
+import '../../services/database_service.dart';
+import '../../services/product_lookup_service.dart';
 
 class AddProductScreen extends StatefulWidget {
   final String? initialBarcode;
@@ -18,7 +18,6 @@ class AddProductScreen extends StatefulWidget {
 }
 
 class _AddProductScreenState extends State<AddProductScreen> {
-  late TextEditingController _barcodeController;
   late TextEditingController _nameController;
   late TextEditingController _brandController;
   late TextEditingController _descriptionController;
@@ -31,18 +30,29 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final ProductLookupService _lookupService = ProductLookupService();
 
   bool _isSaving = false;
-  bool _isLookingUp = false;
+
+  // Unit options with autocomplete
+  final List<String> unitOptions = [
+    'kg', 'grams', 'g', 'mg',
+    'liters', 'l', 'ml',
+    'pieces', 'pcs', 'units',
+    'meters', 'm', 'cm', 'mm',
+    'boxes', 'cartons', 'packs',
+    'dozen', 'bunch'
+  ];
+
+  List<String> filteredUnits = [];
 
   @override
   void initState() {
     super.initState();
     _initializeControllers();
+    filteredUnits = unitOptions;
   }
 
   void _initializeControllers() {
     if (widget.initialProduct != null) {
       final p = widget.initialProduct!;
-      _barcodeController = TextEditingController(text: p.barcode);
       _nameController = TextEditingController(text: p.name);
       _brandController = TextEditingController(text: p.brand ?? '');
       _descriptionController = TextEditingController(text: p.description ?? '');
@@ -54,7 +64,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
         text: (p.taxRate ?? 0).toStringAsFixed(2),
       );
     } else {
-      _barcodeController = TextEditingController(text: widget.initialBarcode ?? '');
       _nameController = TextEditingController();
       _brandController = TextEditingController();
       _descriptionController = TextEditingController();
@@ -63,11 +72,25 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _stockController = TextEditingController(text: '0');
       _taxRateController = TextEditingController(text: '0.00');
     }
+
+    _unitController.addListener(_filterUnits);
+  }
+
+  void _filterUnits() {
+    final query = _unitController.text.toLowerCase();
+    if (query.isEmpty) {
+      setState(() => filteredUnits = unitOptions);
+    } else {
+      setState(() {
+        filteredUnits = unitOptions
+            .where((unit) => unit.toLowerCase().startsWith(query))
+            .toList();
+      });
+    }
   }
 
   @override
   void dispose() {
-    _barcodeController.dispose();
     _nameController.dispose();
     _brandController.dispose();
     _descriptionController.dispose();
@@ -78,61 +101,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
     super.dispose();
   }
 
-  Future<void> _lookupBarcode() async {
-    final barcode = _barcodeController.text.trim();
-    if (barcode.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a barcode')),
-      );
-      return;
-    }
-
-    setState(() => _isLookingUp = true);
-
-    try {
-      final product = await _lookupService.lookupProduct(barcode);
-
-      if (mounted) {
-        if (product != null) {
-          // Pre-fill form with API results
-          _nameController.text = product.name;
-          _brandController.text = product.brand ?? '';
-          _descriptionController.text = product.description ?? '';
-          _unitController.text = product.unit;
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Found: ${product.name} (via ${_getSourceLabel(product.source)})',
-              ),
-            ),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Product not found in any database - enter manually'),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lookup error: $e')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLookingUp = false);
-    }
-  }
-
   Future<void> _saveProduct() async {
     // Validate required fields
     final errors = <String>[];
 
-    if (_barcodeController.text.trim().isEmpty) {
-      errors.add('Barcode is required');
-    }
     if (_nameController.text.trim().isEmpty) {
       errors.add('Product name is required');
     }
@@ -154,8 +126,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
       final stock = double.parse(_stockController.text);
       final taxRate = double.tryParse(_taxRateController.text);
 
+      // Generate a unique barcode if not provided (using timestamp)
+      final barcode = widget.initialProduct?.barcode ?? 'MAN_${DateTime.now().millisecondsSinceEpoch}';
+
       final product = Product(
-        barcode: _barcodeController.text.trim(),
+        barcode: barcode,
         name: _nameController.text.trim(),
         brand: _brandController.text.trim().isEmpty ? null : _brandController.text.trim(),
         description: _descriptionController.text.trim().isEmpty
@@ -198,52 +173,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Barcode section with lookup
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Barcode',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _barcodeController,
-                            readOnly: widget.initialBarcode != null,
-                            decoration: InputDecoration(
-                              hintText: 'Scan or enter barcode',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton.icon(
-                          onPressed: _isLookingUp ? null : _lookupBarcode,
-                          icon: _isLookingUp
-                              ? const SizedBox(
-                                  height: 18,
-                                  width: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.search),
-                          label: const Text('Lookup'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
             // Product details
             const Text(
               'Product Details',
@@ -268,8 +197,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _buildTextField('Unit *', _unitController,
-                      keyboardType: TextInputType.text),
+                  child: _buildUnitDropdown(),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -279,6 +207,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ],
             ),
             const SizedBox(height: 16),
+
+            // Unit suggestions dropdown
+            if (filteredUnits.isNotEmpty && _unitController.text.isNotEmpty)
+              Card(
+                margin: EdgeInsets.zero,
+                child: Column(
+                  children: filteredUnits
+                      .take(5)
+                      .map((unit) => ListTile(
+                            title: Text(unit),
+                            onTap: () {
+                              _unitController.text = unit;
+                              setState(() => filteredUnits = []);
+                            },
+                          ))
+                      .toList(),
+                ),
+              ),
+            if (filteredUnits.isNotEmpty && _unitController.text.isNotEmpty)
+              const SizedBox(height: 16),
 
             Row(
               children: [
@@ -328,6 +276,32 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
+  Widget _buildUnitDropdown() {
+    return TextField(
+      controller: _unitController,
+      decoration: InputDecoration(
+        labelText: 'Unit *',
+        hintText: 'Type unit (kg, grams, pieces...)',
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        suffixIcon: PopupMenuButton<String>(
+          itemBuilder: (context) => unitOptions
+              .map((unit) => PopupMenuItem(
+                    value: unit,
+                    child: Text(unit),
+                  ))
+              .toList(),
+          onSelected: (value) {
+            _unitController.text = value;
+            setState(() => filteredUnits = []);
+          },
+          child: const Icon(Icons.arrow_drop_down),
+        ),
+      ),
+    );
+  }
+
   Widget _buildTextField(
     String label,
     TextEditingController controller, {
@@ -345,17 +319,5 @@ class _AddProductScreenState extends State<AddProductScreen> {
         ),
       ),
     );
-  }
-
-  String _getSourceLabel(ProductSource source) {
-    switch (source) {
-      case ProductSource.openFoodFacts:
-        return 'OpenFoodFacts';
-      case ProductSource.upcSearch:
-        return 'UPC Search';
-      case ProductSource.local:
-      case ProductSource.manual:
-        return 'Manual';
-    }
   }
 }

@@ -90,7 +90,7 @@ class ProductAdapter extends TypeAdapter<Product> {
 
 class CartItemAdapter extends TypeAdapter<CartItem> {
   @override
-  final int typeId = 1;
+  final int typeId = 2;
 
   @override
   CartItem read(BinaryReader reader) {
@@ -133,7 +133,7 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
 
 class TransactionAdapter extends TypeAdapter<Transaction> {
   @override
-  final int typeId = 2;
+  final int typeId = 3;
 
   @override
   Transaction read(BinaryReader reader) {
@@ -179,6 +179,55 @@ class TransactionAdapter extends TypeAdapter<Transaction> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is TransactionAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class ProductSourceAdapter extends TypeAdapter<ProductSource> {
+  @override
+  final int typeId = 1;
+
+  @override
+  ProductSource read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return ProductSource.local;
+      case 1:
+        return ProductSource.openFoodFacts;
+      case 2:
+        return ProductSource.upcSearch;
+      case 3:
+        return ProductSource.manual;
+      default:
+        return ProductSource.local;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, ProductSource obj) {
+    switch (obj) {
+      case ProductSource.local:
+        writer.writeByte(0);
+        break;
+      case ProductSource.openFoodFacts:
+        writer.writeByte(1);
+        break;
+      case ProductSource.upcSearch:
+        writer.writeByte(2);
+        break;
+      case ProductSource.manual:
+        writer.writeByte(3);
+        break;
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProductSourceAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

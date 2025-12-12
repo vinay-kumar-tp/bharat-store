@@ -69,6 +69,9 @@ class Product extends HiveObject {
   @HiveField(16)
   String? ecoScore;
 
+  @HiveField(17)
+  double lowStockLimit;
+
   Product({
     String? id,
     required this.barcode,
@@ -87,6 +90,7 @@ class Product extends HiveObject {
     this.ingredients,
     this.nutritionScore,
     this.ecoScore,
+    this.lowStockLimit = 5.0,
   }) {
     this.id = id ?? const Uuid().v4();
     this.createdAt = createdAt ?? DateTime.now();
@@ -108,6 +112,7 @@ class Product extends HiveObject {
         'source': source.toString(),
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
+        'lowStockLimit': lowStockLimit,
       };
 
   // Copy constructor for updates
@@ -129,6 +134,7 @@ class Product extends HiveObject {
     String? ingredients,
     String? nutritionScore,
     String? ecoScore,
+    double? lowStockLimit,
   }) =>
       Product(
         id: id ?? this.id,
@@ -148,6 +154,7 @@ class Product extends HiveObject {
         ingredients: ingredients ?? this.ingredients,
         nutritionScore: nutritionScore ?? this.nutritionScore,
         ecoScore: ecoScore ?? this.ecoScore,
+        lowStockLimit: lowStockLimit ?? this.lowStockLimit,
       );
 
   // Format price for display (convert paise to rupees)
@@ -159,7 +166,7 @@ class Product extends HiveObject {
   // Get stock status string
   String getStockStatus() {
     if (quantityInStock <= 0) return 'Out of Stock';
-    if (quantityInStock < 5) return 'Low Stock';
+    if (quantityInStock < lowStockLimit) return 'Low Stock';
     return 'In Stock';
   }
 }

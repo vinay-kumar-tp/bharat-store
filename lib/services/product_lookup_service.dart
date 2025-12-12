@@ -62,8 +62,22 @@ class ProductLookupService {
   /// OpenFoodFacts lookup - best for packaged food & drink
   Future<Product?> _lookupOpenFoodFacts(String barcode) async {
     try {
-      print('[OpenFoodFacts] Skipping OpenFoodFacts lookup due to API changes');
-      // TODO: Update to use new OpenFoodFacts API version
+      print('[OpenFoodFacts] Querying $barcode');
+      
+      final configuration = openfoodfacts.ProductQueryConfiguration(
+        barcode,
+        languages: [openfoodfacts.OpenFoodFactsLanguage.ENGLISH, openfoodfacts.OpenFoodFactsLanguage.HINDI],
+        version: openfoodfacts.ProductQueryVersion.v3,
+      );
+      
+      // Fetch product data
+      final result = await openfoodfacts.OpenFoodAPIClient.getProductV3(configuration);
+
+      if (result.product != null) {
+        print('[OpenFoodFacts] Found: ${result.product!.productName}');
+        return _convertOpenFoodFactsProduct(result.product!);
+      }
+      
       return null;
     } catch (e) {
       print('[OpenFoodFacts Error] $e');
@@ -75,14 +89,14 @@ class ProductLookupService {
   Product _convertOpenFoodFactsProduct(openfoodfacts.Product offProduct) {
     return Product(
       barcode: offProduct.barcode ?? '',
-      name: 'Unknown Product',
-      brand: 'Unknown Brand',
-      description: '',
+      name: offProduct.productName ?? 'Unknown Product',
+      brand: offProduct.brands ?? 'Unknown Brand',
+      description: offProduct.quantity ?? offProduct.ingredientsText ?? '',
       unit: 'pcs',
       defaultPrice: 0,
       quantityInStock: 0,
       source: ProductSource.openFoodFacts,
-      images: [],
+      images: offProduct.imageFrontUrl != null ? [offProduct.imageFrontUrl!] : [],
     );
   }
 
@@ -96,21 +110,20 @@ class ProductLookupService {
         'barcode': barcode,
       };
 
+      // Using public trial endpoint
       final response = await _httpClient
           .get(Uri.parse(upcSearchUrl).replace(queryParameters: queryParams))
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-
-        // Check if items found
-        if (data['ok'] == true && data['items'] != null && data['items'].isNotEmpty) {
-          final item = data['items'][0];
-          return _convertUpcSearchProduct(item, barcode);
+        if (data['code'] == 'OK' && data['items'] != null && (data['items'] as List).isNotEmpty) {
+           final item = data['items'][0];
+           return _convertUpcSearchProduct(item, barcode);
         }
       }
 
-      print('[UPC Search] Product not found or API error');
+      print('[UPC Search] Product not found');
       return null;
     } catch (e) {
       print('[UPC Search Error] $e');

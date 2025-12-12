@@ -25,6 +25,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   late TextEditingController _priceController;
   late TextEditingController _stockController;
   late TextEditingController _taxRateController;
+  late TextEditingController _lowStockLimitController;
 
   final DatabaseService _db = DatabaseService();
   final ProductLookupService _lookupService = ProductLookupService();
@@ -63,6 +64,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _taxRateController = TextEditingController(
         text: (p.taxRate ?? 0).toStringAsFixed(2),
       );
+      _lowStockLimitController = TextEditingController(text: p.lowStockLimit.toString());
     } else {
       _nameController = TextEditingController();
       _brandController = TextEditingController();
@@ -71,6 +73,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _priceController = TextEditingController(text: '0.00');
       _stockController = TextEditingController(text: '0');
       _taxRateController = TextEditingController(text: '0.00');
+      _lowStockLimitController = TextEditingController(text: '5.0');
     }
 
     _unitController.addListener(_filterUnits);
@@ -98,6 +101,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _priceController.dispose();
     _stockController.dispose();
     _taxRateController.dispose();
+    _lowStockLimitController.dispose();
     super.dispose();
   }
 
@@ -125,6 +129,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       final price = (double.parse(_priceController.text) * 100).toInt();
       final stock = double.parse(_stockController.text);
       final taxRate = double.tryParse(_taxRateController.text);
+      final lowStockLimit = double.tryParse(_lowStockLimitController.text) ?? 5.0;
 
       // Generate a unique barcode if not provided (using timestamp)
       final barcode = widget.initialProduct?.barcode ?? 'MAN_${DateTime.now().millisecondsSinceEpoch}';
@@ -141,6 +146,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         quantityInStock: stock,
         source: ProductSource.manual,
         taxRate: taxRate,
+        lowStockLimit: lowStockLimit,
       );
 
       await _db.saveProduct(product);
@@ -236,11 +242,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: _buildTextField('Tax Rate (%)', _taxRateController,
+                  child: _buildTextField('Low Stock Limit', _lowStockLimitController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true)),
                 ),
               ],
             ),
+            const SizedBox(height: 16),
+            _buildTextField('Tax Rate (%)', _taxRateController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true)),
             const SizedBox(height: 40),
 
             // Action buttons

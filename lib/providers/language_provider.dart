@@ -6,6 +6,7 @@ class LanguageProvider with ChangeNotifier {
   final DatabaseService _db = DatabaseService();
 
   String get currentLanguage => _currentLanguage;
+  Locale get currentLocale => Locale(_currentLanguage);
 
   final Map<String, String> _languageNames = {
     'en': 'English',

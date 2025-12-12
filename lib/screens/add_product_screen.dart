@@ -147,6 +147,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         source: ProductSource.manual,
         taxRate: taxRate,
         lowStockLimit: lowStockLimit,
+        images: widget.initialProduct?.images ?? [],
       );
 
       await _db.saveProduct(product);
@@ -179,6 +180,28 @@ class _AddProductScreenState extends State<AddProductScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Image Preview (if available from API)
+            if (widget.initialProduct != null && widget.initialProduct!.images.isNotEmpty)
+              Container(
+                height: 200,
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    widget.initialProduct!.images.first,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => 
+                        const Center(child: Icon(Icons.broken_image, size: 50, color: Colors.grey)),
+                  ),
+                ),
+              ),
+
             // Product details
             const Text(
               'Product Details',

@@ -37,8 +37,7 @@ class ProductLookupService {
       final offProduct = await _lookupOpenFoodFacts(barcode);
       if (offProduct != null) {
         print('[Lookup] Found on OpenFoodFacts: ${offProduct.name}');
-        // Cache it locally for future scans
-        await _db.saveProduct(offProduct);
+        // Return without saving - let user edit details first
         return offProduct;
       }
 
@@ -46,8 +45,7 @@ class ProductLookupService {
       final upcProduct = await _lookupUpcSearch(barcode);
       if (upcProduct != null) {
         print('[Lookup] Found on UPC Search: ${upcProduct.name}');
-        // Cache it locally
-        await _db.saveProduct(upcProduct);
+        // Return without saving
         return upcProduct;
       }
 

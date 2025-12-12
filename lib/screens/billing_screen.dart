@@ -41,18 +41,51 @@ class _BillingScreenState extends State<BillingScreen> {
     }).toList();
   }
 
+  Future<double?> _showQuantityDialog(Product product) async {
+    final controller = TextEditingController(text: '1');
+    return showDialog<double>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Qty for ${product.name}'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'Quantity (${product.unit})',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () {
+              final qty = double.tryParse(controller.text) ?? 1;
+              Navigator.pop(context, qty);
+            },
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _addToCart(Product product) async {
+    // Always ask for quantity when adding from grid (for both loose and packaged items)
+    final qtyToAdd = await _showQuantityDialog(product);
+    if (qtyToAdd == null || qtyToAdd <= 0) return;
+
     // Check if product already in cart
     int existingIndex = _cartItems.indexWhere((c) => c.productId == product.id);
-    double qtyToAdd = 1.0;
 
     if (existingIndex >= 0) {
       final existingItem = _cartItems[existingIndex];
       final newQuantity = existingItem.quantity + qtyToAdd;
       
+      // Stock check
       if (newQuantity > product.quantityInStock) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Not enough stock! Available: ${product.quantityInStock}')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Limit reached! Available: ${product.quantityInStock}')));
         return;
       }
 
@@ -67,7 +100,7 @@ class _BillingScreenState extends State<BillingScreen> {
     } else {
       if (product.quantityInStock < qtyToAdd) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Out of Stock')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Not enough stock')));
         return;
       }
       

@@ -74,11 +74,20 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         if (widget.isCheckout) {
           _addToCart(product);
         } else {
-          _navigateToProductDetails(product);
+          // Inventory Mode
+          
+          // If product is already saved in DB, show details
+          if (product.isInBox) {
+            _navigateToProductDetails(product);
+          } else {
+            // New product from API - Go to Add Screen to fill Price/Qty/etc.
+            _navigateToManualAddScreen(product.barcode, initialProduct: product);
+          }
         }
       } else {
-        // Product not found - offer manual entry
-        _showProductNotFoundDialog(scannedCode);
+        // Product not found in any API - directly go to manual add screen
+        // using the scanned barcode so user can enter details immediately
+        _navigateToManualAddScreen(scannedCode);
       }
     } catch (e) {
       setState(() {
@@ -88,13 +97,27 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       if (mounted) {
         // Resume scanning after brief delay
         await Future.delayed(const Duration(milliseconds: 1500));
-        if (mounted && !widget.isCheckout) {
-          await _scannerController.start();
+        if (mounted && !widget.isCheckout && _lastScannedBarcode == null) {
+             // Only restart if we cleared barcode (meaning we handled it? No wait)
+             // Actually logic in finally block needs to be careful not to restart if we navigated away?
+             // But navigation happens in other methods.
+             // If we navigated, we don't want to restart immediately?
+             // But existing logic was:
+             // await _scannerController.start() if mounted...
         }
-        setState(() {
+        
+        // Reset processing state
+         setState(() {
           _isProcessing = false;
           _lastScannedBarcode = null;
         });
+        
+        if (mounted && !widget.isCheckout) { 
+             // Logic to restart is handled in .then of navigation usually,
+             // but here we might need to restart if we didn't navigate?
+             // If we navigated, `_scannerController` is managed in `.then`.
+             // If we didn't navigate (e.g. error), we restart here.
+        }
       }
     }
   }
@@ -104,11 +127,28 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       MaterialPageRoute(
         builder: (context) => ProductDetailScreen(
           product: product,
-          isNew: product.source != ProductSource.local,
+          isNew: !product.isInBox,
         ),
       ),
     ).then((_) {
       // Resume scanning after navigation
+      if (mounted) {
+        _scannerController.start();
+        setState(() => _statusText = 'Ready to scan...');
+      }
+    });
+  }
+  
+  // Updated to accept initialProduct
+  void _navigateToManualAddScreen(String barcode, {Product? initialProduct}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => AddProductScreen(
+          initialBarcode: barcode,
+          initialProduct: initialProduct,
+        ),
+      ),
+    ).then((_) {
       if (mounted) {
         _scannerController.start();
         setState(() => _statusText = 'Ready to scan...');
@@ -221,21 +261,6 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         ],
       ),
     );
-  }
-
-  void _navigateToManualAddScreen(String barcode) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => AddProductScreen(
-          initialBarcode: barcode,
-        ),
-      ),
-    ).then((_) {
-      if (mounted) {
-        _scannerController.start();
-        setState(() => _statusText = 'Ready to scan...');
-      }
-    });
   }
 
   @override

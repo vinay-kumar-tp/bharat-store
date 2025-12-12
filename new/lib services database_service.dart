@@ -1,0 +1,281 @@
+import 'package:hive_flutter/hive_flutter.dart';
+import '../models/product.dart';
+
+class DatabaseService {
+  static const String productBoxName = 'products';
+  static const String cartBoxName = 'cart';
+  static const String transactionBoxName = 'transactions';
+
+  late Box<Product> _productBox;
+  late Box<CartItem> _cartBox;
+  late Box<Transaction> _transactionBox;
+
+  DatabaseService._();
+
+  static final DatabaseService _instance = DatabaseService._();
+
+  factory DatabaseService() => _instance;
+
+  // Initialize Hive and open boxes
+  Future<void> init() async {
+    try {
+      await Hive.initFlutter();
+
+      // Register adapters
+      if (!Hive.isAdapterRegistered(0)) {
+        Hive.registerAdapter(ProductAdapter());
+      }
+      if (!Hive.isAdapterRegistered(1)) {
+        Hive.registerAdapter(CartItemAdapter());
+      }
+      if (!Hive.isAdapterRegistered(2)) {
+        Hive.registerAdapter(TransactionAdapter());
+      }
+
+      _productBox = await Hive.openBox<Product>(productBoxName);
+      _cartBox = await Hive.openBox<CartItem>(cartBoxName);
+      _transactionBox = await Hive.openBox<Transaction>(transactionBoxName);
+    } catch (e) {
+      throw Exception('Failed to initialize database: $e');
+    }
+  }
+
+  // ============ PRODUCT OPERATIONS ============
+
+  /// Get product by barcode
+  Product? getProductByBarcode(String barcode) {
+    try {
+      for (var product in _productBox.values) {
+        if (product.barcode == barcode) {
+          return product;
+        }
+      }
+    } catch (e) {
+      print('Error getting product by barcode: $e');
+    }
+    return null;
+  }
+
+  /// Get product by ID
+  Product? getProductById(String id) {
+    try {
+      for (var product in _productBox.values) {
+        if (product.id == id) {
+          return product;
+        }
+      }
+    } catch (e) {
+      print('Error getting product by ID: $e');
+    }
+    return null;
+  }
+
+  /// Get all products
+  List<Product> getAllProducts() {
+    try {
+      return _productBox.values.toList();
+    } catch (e) {
+      print('Error getting all products: $e');
+      return [];
+    }
+  }
+
+  /// Search products by name or brand (fuzzy match)
+  List<Product> searchProducts(String query) {
+    try {
+      final lowerQuery = query.toLowerCase();
+      return _productBox.values
+          .where((p) =>
+              p.name.toLowerCase().contains(lowerQuery) ||
+              (p.brand?.toLowerCase().contains(lowerQuery) ?? false) ||
+              p.barcode.contains(query))
+          .toList();
+    } catch (e) {
+      print('Error searching products: $e');
+      return [];
+    }
+  }
+
+  /// Save or update product
+  Future<Product> saveProduct(Product product) async {
+    try {
+      product.updatedAt = DateTime.now();
+      await _productBox.put(product.id, product);
+      return product;
+    } catch (e) {
+      throw Exception('Failed to save product: $e');
+    }
+  }
+
+  /// Delete product by ID
+  Future<void> deleteProduct(String id) async {
+    try {
+      await _productBox.delete(id);
+    } catch (e) {
+      throw Exception('Failed to delete product: $e');
+    }
+  }
+
+  /// Update product stock
+  Future<Product?> updateProductStock(String productId, double newQuantity) async {
+    try {
+      final product = getProductById(productId);
+      if (product != null) {
+        product.quantityInStock = newQuantity;
+        product.updatedAt = DateTime.now();
+        await _productBox.put(productId, product);
+        return product;
+      }
+      return null;
+    } catch (e) {
+      throw Exception('Failed to update stock: $e');
+    }
+  }
+
+  /// Bulk import products
+  Future<void> bulkImportProducts(List<Product> products) async {
+    try {
+      for (var product in products) {
+        // Check if product already exists by barcode
+        final existing = getProductByBarcode(product.barcode);
+        if (existing == null) {
+          await _productBox.put(product.id, product);
+        }
+      }
+    } catch (e) {
+      throw Exception('Failed to bulk import products: $e');
+    }
+  }
+
+  /// Get product count
+  int getProductCount() => _productBox.length;
+
+  /// Clear all products (use with caution!)
+  Future<void> clearAllProducts() async {
+    try {
+      await _productBox.clear();
+    } catch (e) {
+      throw Exception('Failed to clear products: $e');
+    }
+  }
+
+  // ============ CART OPERATIONS ============
+
+  /// Add item to cart
+  Future<void> addToCart(CartItem item) async {
+    try {
+      await _cartBox.add(item);
+    } catch (e) {
+      throw Exception('Failed to add to cart: $e');
+    }
+  }
+
+  /// Get all cart items
+  List<CartItem> getCartItems() {
+    try {
+      return _cartBox.values.toList();
+    } catch (e) {
+      print('Error getting cart items: $e');
+      return [];
+    }
+  }
+
+  /// Remove item from cart by index
+  Future<void> removeFromCart(int index) async {
+    try {
+      if (index >= 0 && index < _cartBox.length) {
+        await _cartBox.deleteAt(index);
+      }
+    } catch (e) {
+      throw Exception('Failed to remove from cart: $e');
+    }
+  }
+
+  /// Clear cart
+  Future<void> clearCart() async {
+    try {
+      await _cartBox.clear();
+    } catch (e) {
+      throw Exception('Failed to clear cart: $e');
+    }
+  }
+
+  /// Get cart total
+  int getCartTotal() {
+    try {
+      int total = 0;
+      for (var item in _cartBox.values) {
+        total += item.total;
+      }
+      return total;
+    } catch (e) {
+      print('Error calculating cart total: $e');
+      return 0;
+    }
+  }
+
+  /// Get cart item count
+  int getCartItemCount() => _cartBox.length;
+
+  // ============ TRANSACTION OPERATIONS ============
+
+  /// Save transaction
+  Future<void> saveTransaction(Transaction transaction) async {
+    try {
+      await _transactionBox.put(transaction.id, transaction);
+    } catch (e) {
+      throw Exception('Failed to save transaction: $e');
+    }
+  }
+
+  /// Get all transactions
+  List<Transaction> getAllTransactions() {
+    try {
+      final transactions = _transactionBox.values.toList();
+      // Sort by timestamp descending (most recent first)
+      transactions.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      return transactions;
+    } catch (e) {
+      print('Error getting transactions: $e');
+      return [];
+    }
+  }
+
+  /// Get transactions for date range
+  List<Transaction> getTransactionsByDateRange(DateTime start, DateTime end) {
+    try {
+      return _transactionBox.values
+          .where((t) => t.timestamp.isAfter(start) && t.timestamp.isBefore(end))
+          .toList();
+    } catch (e) {
+      print('Error getting transactions by date range: $e');
+      return [];
+    }
+  }
+
+  /// Get total sales
+  int getTotalSales() {
+    try {
+      int total = 0;
+      for (var transaction in _transactionBox.values) {
+        total += transaction.totalAmount;
+      }
+      return total;
+    } catch (e) {
+      print('Error calculating total sales: $e');
+      return 0;
+    }
+  }
+
+  /// Delete transaction
+  Future<void> deleteTransaction(String id) async {
+    try {
+      await _transactionBox.delete(id);
+    } catch (e) {
+      throw Exception('Failed to delete transaction: $e');
+    }
+  }
+
+  /// Get transaction count
+  int getTransactionCount() => _transactionBox.length;
+}

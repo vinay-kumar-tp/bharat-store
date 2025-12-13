@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:hive_flutter/hive_flutter.dart'; // For ValueListenableBuilder
+// For ValueListenableBuilder
 import '../services/database_service.dart';
 import '../models/product.dart';
 
 class TransactionHistoryScreen extends StatefulWidget {
-  const TransactionHistoryScreen({Key? key}) : super(key: key);
+  const TransactionHistoryScreen({super.key});
 
   @override
-  State<TransactionHistoryScreen> createState() => _TransactionHistoryScreenState();
+  State<TransactionHistoryScreen> createState() =>
+      _TransactionHistoryScreenState();
 }
 
 class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
@@ -34,7 +35,8 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Transaction?'),
-        content: const Text('This will remove the transaction record permanently. It will NOT restore inventory.'),
+        content: const Text(
+            'This will remove the transaction record permanently. It will NOT restore inventory.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -82,7 +84,8 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.history_edu, size: 64, color: Colors.grey.shade400),
+                  Icon(Icons.history_edu,
+                      size: 64, color: Colors.grey.shade400),
                   const SizedBox(height: 16),
                   Text(
                     'No transactions yet',
@@ -104,8 +107,9 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
 
   Widget _buildTransactionCard(Transaction transaction) {
     final theme = Theme.of(context);
-    final dateTime = DateFormat('dd MMM yyyy, hh:mm a').format(transaction.timestamp);
-    
+    final dateTime =
+        DateFormat('dd MMM yyyy, hh:mm a').format(transaction.timestamp);
+
     return Card(
       elevation: 0, // Using theme default
       margin: const EdgeInsets.only(bottom: 12),
@@ -122,27 +126,34 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         ),
         title: Text(
           transaction.displayTotal,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.green),
+          style: const TextStyle(
+              fontWeight: FontWeight.bold, fontSize: 18, color: Colors.green),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            Text(dateTime, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withOpacity(0.6))),
+            Text(dateTime,
+                style: TextStyle(
+                    fontSize: 12,
+                    color: theme.colorScheme.onSurface.withOpacity(0.6))),
             const SizedBox(height: 4),
             Row(
               children: [
                 _buildPaymentBadge(transaction.paymentMethod ?? 'Cash'),
-                 if (transaction.externalTransactionId != null && transaction.externalTransactionId!.isNotEmpty) ...[
-                   const SizedBox(width: 8),
-                   Expanded(
-                     child: Text(
+                if (transaction.externalTransactionId != null &&
+                    transaction.externalTransactionId!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
                       'ID: ${transaction.externalTransactionId}',
-                      style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurface.withOpacity(0.4)),
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: theme.colorScheme.onSurface.withOpacity(0.4)),
                       overflow: TextOverflow.ellipsis,
-                     ),
-                   )
-                 ]
+                    ),
+                  )
+                ]
               ],
             ),
           ],
@@ -151,42 +162,50 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-               color: theme.colorScheme.surface.withOpacity(0.5), // Slightly darker/lighter
-               border: Border(top: BorderSide(color: theme.dividerColor)),
+              color: theme.colorScheme.surface
+                  .withOpacity(0.5), // Slightly darker/lighter
+              border: Border(top: BorderSide(color: theme.dividerColor)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Items Purchased:',
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                ...transaction.items.map((item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${item.productName ?? 'Unknown Product'} x ${item.quantity}',
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                      ),
-                      Text(
-                        item.displayTotal,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ),
-                )).toList(),
+                ...transaction.items
+                    .map((item) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${item.productName ?? 'Unknown Product'} x ${item.quantity}',
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ),
+                              Text(
+                                item.displayTotal,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w500),
+                              ),
+                            ],
+                          ),
+                        ))
+                    ,
                 const Divider(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton.icon(
-                      icon: Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
-                      label: Text('Delete Record', style: TextStyle(color: theme.colorScheme.error, fontSize: 12)),
+                      icon: Icon(Icons.delete_outline,
+                          size: 18, color: theme.colorScheme.error),
+                      label: Text('Delete Record',
+                          style: TextStyle(
+                              color: theme.colorScheme.error, fontSize: 12)),
                       onPressed: () => _deleteTransaction(transaction),
                     ),
                   ],
@@ -202,7 +221,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
   Widget _buildPaymentBadge(String method) {
     Color color;
     IconData icon;
-    
+
     switch (method.toLowerCase()) {
       case 'cash':
         color = Colors.green;
@@ -220,7 +239,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         color = Colors.indigo;
         icon = Icons.payment;
         break;
-       case 'whatsapp pay':
+      case 'whatsapp pay':
         color = Colors.green.shade800;
         icon = Icons.chat;
         break;
@@ -243,7 +262,8 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
           const SizedBox(width: 4),
           Text(
             method,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
+            style: TextStyle(
+                fontSize: 10, fontWeight: FontWeight.bold, color: color),
           ),
         ],
       ),

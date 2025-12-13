@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import '../services/analytics_service.dart';
 
 class ReorderSuggestionsScreen extends StatefulWidget {
-  const ReorderSuggestionsScreen({Key? key}) : super(key: key);
+  const ReorderSuggestionsScreen({super.key});
 
   @override
-  State<ReorderSuggestionsScreen> createState() => _ReorderSuggestionsScreenState();
+  State<ReorderSuggestionsScreen> createState() =>
+      _ReorderSuggestionsScreenState();
 }
 
 class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
@@ -41,9 +42,11 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 32),
                   child: Column(
                     children: [
-                      Icon(Icons.check_circle, size: 48, color: Colors.green[300]),
+                      Icon(Icons.check_circle,
+                          size: 48, color: Colors.green[300]),
                       const SizedBox(height: 16),
-                      Text('All products in stock!', style: TextStyle(color: Colors.grey[600])),
+                      Text('All products in stock!',
+                          style: TextStyle(color: Colors.grey[600])),
                     ],
                   ),
                 ),
@@ -59,13 +62,18 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Items to Reorder', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                        const Text('Items to Reorder',
+                            style: TextStyle(color: Colors.grey, fontSize: 12)),
                         Text(
                           items.length.toString(),
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.orange),
+                          style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange),
                         ),
                         const SizedBox(height: 8),
-                        const Text('Based on 90-day average usage', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                        const Text('Based on 90-day average usage',
+                            style: TextStyle(fontSize: 11, color: Colors.grey)),
                       ],
                     ),
                   ),
@@ -88,9 +96,11 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
                             Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: isUrgent ? Colors.red : Colors.orange,
+                                    color:
+                                        isUrgent ? Colors.red : Colors.orange,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
@@ -105,10 +115,13 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(item.productName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-
+                                      Text(item.productName,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13)),
                                     ],
                                   ),
                                 ),
@@ -118,8 +131,14 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                _buildMetric('Current', '${item.currentStock.toStringAsFixed(1)} ${item.unit}', Colors.blue),
-                                _buildMetric('Recommend', '${item.recommendedQty.toStringAsFixed(0)} ${item.unit}', Colors.green),
+                                _buildMetric(
+                                    'Current',
+                                    '${item.currentStock.toStringAsFixed(1)} ${item.unit}',
+                                    Colors.blue),
+                                _buildMetric(
+                                    'Recommend',
+                                    '${item.recommendedQty.toStringAsFixed(0)} ${item.unit}',
+                                    Colors.green),
                               ],
                             ),
                             const SizedBox(height: 12),
@@ -127,7 +146,8 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text('Reason: ${item.reason}',
-                                    style: TextStyle(color: Colors.grey[600], fontSize: 11)),
+                                    style: TextStyle(
+                                        color: Colors.grey[600], fontSize: 11)),
                               ],
                             ),
                           ],
@@ -144,7 +164,8 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
                     label: const Text('Generate CSV Reorder List'),
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('CSV export feature coming soon')),
+                        const SnackBar(
+                            content: Text('CSV export feature coming soon')),
                       );
                     },
                   ),
@@ -162,7 +183,9 @@ class _ReorderSuggestionsScreenState extends State<ReorderSuggestionsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 11)),
-        Text(value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: color)),
+        Text(value,
+            style: TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 13, color: color)),
       ],
     );
   }

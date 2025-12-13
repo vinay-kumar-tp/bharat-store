@@ -40,9 +40,11 @@ class LanguageProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  
+
   String translate(String key) {
-    return _localizedValues[_currentLanguage]?[key] ?? _localizedValues['en']?[key] ?? key;
+    return _localizedValues[_currentLanguage]?[key] ??
+        _localizedValues['en']?[key] ??
+        key;
   }
 
   static final Map<String, Map<String, String>> _localizedValues = {
@@ -119,7 +121,7 @@ class LanguageProvider with ChangeNotifier {
       'out_of_stock': 'ದಾಸ್ತಾನು ಇಲ್ಲ',
     },
     'te': {
-       'home': 'హోమ్',
+      'home': 'హోమ్',
       'billing': 'బిల్లింగ్',
       'items': 'వస్తువులు',
       'reports': 'నివేదికలు',
@@ -191,7 +193,7 @@ class LanguageProvider with ChangeNotifier {
       'out_of_stock': 'स्टॉक में नहीं',
     },
     'ta': {
-       'home': 'முகப்பு',
+      'home': 'முகப்பு',
       'billing': 'பில்லிங்',
       'items': 'பொருட்கள்',
       'reports': 'அறிக்கைகள்',
@@ -222,12 +224,12 @@ class LanguageProvider with ChangeNotifier {
       'mobile_number': 'அலைபேசி எண்',
       'address': 'முகவரி',
       'gstin': 'GSTIN (விரும்பினால்)',
-       'total': 'மொத்தம்',
+      'total': 'மொத்தம்',
       'sale_completed': 'விற்பனை முடிந்தது!',
       'out_of_stock': 'இருப்பு இல்லை',
     },
-     'ml': {
-       'home': 'ഹോം',
+    'ml': {
+      'home': 'ഹോം',
       'billing': 'ബില്ലിംഗ്',
       'items': 'ഇനങ്ങൾ',
       'reports': 'റിപ്പോർട്ടുകൾ',
@@ -258,7 +260,7 @@ class LanguageProvider with ChangeNotifier {
       'mobile_number': 'മൊബൈൽ നമ്പർ',
       'address': 'വിലാസം',
       'gstin': 'GSTIN (ഓപ്ഷണൽ)',
-       'total': 'ആകെ',
+      'total': 'ആകെ',
       'sale_completed': 'വിൽപ്പന പൂർത്തിയായി!',
       'out_of_stock': 'സ്റ്റോക്ക് തീർന്നു',
     },

@@ -21,12 +21,13 @@ class Bill {
     return Bill(
       id: t.id,
       datetime: t.timestamp,
-      items: t.items.map((ci) => BillItem(
-        barcode: ci.productId,
-        name: ci.productName ?? 'Unknown',
-        qty: ci.quantity,
-        lineTotal: ci.total
-      )).toList(),
+      items: t.items
+          .map((ci) => BillItem(
+              barcode: ci.productId,
+              name: ci.productName ?? 'Unknown',
+              qty: ci.quantity,
+              lineTotal: ci.total))
+          .toList(),
       total: t.totalAmount,
     );
   }
@@ -38,12 +39,11 @@ class BillItem {
   final double qty;
   final int lineTotal;
 
-  BillItem({
-    required this.barcode,
-    required this.name,
-    required this.qty,
-    required this.lineTotal
-  });
+  BillItem(
+      {required this.barcode,
+      required this.name,
+      required this.qty,
+      required this.lineTotal});
 }
 
 class AnalyticsService {
@@ -60,7 +60,8 @@ class AnalyticsService {
     required SortBy sortBy,
   }) async {
     final cutoffDate = DateTime.now().subtract(Duration(days: days));
-    final bills = _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
+    final bills =
+        _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
 
     final productMetrics = <String, ProductSaleMetric>{};
 
@@ -71,7 +72,7 @@ class AnalyticsService {
         final name = product?.name ?? item.name;
         final category = product?.brand ?? 'Uncategorized';
         final unit = product?.unit ?? 'units';
-        
+
         final metric = productMetrics.putIfAbsent(
           item.barcode,
           () => ProductSaleMetric(
@@ -105,7 +106,8 @@ class AnalyticsService {
     required int days,
   }) async {
     final cutoffDate = DateTime.now().subtract(Duration(days: days));
-    final bills = _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
+    final bills =
+        _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
 
     final productSales = <String, double>{};
     final lastSaleDate = <String, DateTime>{};
@@ -134,7 +136,8 @@ class AnalyticsService {
       // Dead stock: 0 sales in period and stock > 0
       final isDead = sold == 0 && product.quantityInStock > 0;
       // Slow-moving: less than 2 units/month average
-      final isSlow = !isDead && (sold / (days / 30) < 2) && product.quantityInStock > 0;
+      final isSlow =
+          !isDead && (sold / (days / 30) < 2) && product.quantityInStock > 0;
 
       if (isDead || isSlow) {
         slowMoving.add(SlowMovingProduct(
@@ -148,7 +151,8 @@ class AnalyticsService {
       }
     }
 
-    slowMoving.sort((a, b) => b.daysSinceLastSale.compareTo(a.daysSinceLastSale));
+    slowMoving
+        .sort((a, b) => b.daysSinceLastSale.compareTo(a.daysSinceLastSale));
     return slowMoving;
   }
 
@@ -159,7 +163,8 @@ class AnalyticsService {
     int totalSkus = products.length;
 
     for (var product in products) {
-      if (product.quantityInStock <= 10) {  // Low stock threshold
+      if (product.quantityInStock <= 10) {
+        // Low stock threshold
         lowStockItems.add(product);
       }
     }
@@ -177,7 +182,8 @@ class AnalyticsService {
     required TrendPeriod period,
   }) async {
     final cutoffDate = DateTime.now().subtract(Duration(days: days));
-    final bills = _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
+    final bills =
+        _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
 
     final dailyMetrics = <String, DailyMetric>{};
     final now = DateTime.now();
@@ -188,7 +194,7 @@ class AnalyticsService {
       final key = period == TrendPeriod.daily
           ? DateFormat('dd MMM').format(date)
           : 'Week of ${DateFormat('dd MMM').format(date)}';
-      
+
       dailyMetrics.putIfAbsent(
         key,
         () => DailyMetric(
@@ -204,7 +210,7 @@ class AnalyticsService {
       final key = period == TrendPeriod.daily
           ? DateFormat('dd MMM').format(bill.datetime)
           : 'Week of ${DateFormat('dd MMM').format(bill.datetime)}';
-      
+
       if (dailyMetrics.containsKey(key)) {
         dailyMetrics[key]!.totalRevenue += bill.total;
         dailyMetrics[key]!.billCount += 1;
@@ -228,17 +234,18 @@ class AnalyticsService {
     required int days,
   }) async {
     final cutoffDate = DateTime.now().subtract(Duration(days: days));
-    final bills = _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
+    final bills =
+        _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
 
     final profitMetrics = <String, ProfitMetric>{};
 
     for (var bill in bills) {
       for (var item in bill.items) {
         final product = _db.getProductByBarcode(item.barcode);
-        
+
         // Use live name or snapshot
         final name = product?.name ?? item.name;
-        
+
         // Estimate cost as 65% of selling price (conservative estimate for retail)
         // If product missing, we assume same ratio
         final estimatedCost = (item.lineTotal * 0.65).toInt();
@@ -273,7 +280,8 @@ class AnalyticsService {
     required int days,
   }) async {
     final cutoffDate = DateTime.now().subtract(Duration(days: days));
-    final bills = _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
+    final bills =
+        _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
 
     final categoryMetrics = <String, CategoryMetric>{};
 
@@ -282,7 +290,7 @@ class AnalyticsService {
         final product = _db.getProductByBarcode(item.barcode);
         // Handle missing product category
         final category = product?.brand ?? 'Uncategorized';
-        
+
         final metric = categoryMetrics.putIfAbsent(
           category,
           () => CategoryMetric(
@@ -298,9 +306,10 @@ class AnalyticsService {
 
     final totalRevenue =
         categoryMetrics.values.fold<int>(0, (sum, m) => sum + m.totalRevenue);
-    
+
     for (var metric in categoryMetrics.values) {
-      metric.percentOfTotal = totalRevenue > 0 ? (metric.totalRevenue / totalRevenue * 100) : 0;
+      metric.percentOfTotal =
+          totalRevenue > 0 ? (metric.totalRevenue / totalRevenue * 100) : 0;
     }
 
     final metrics = categoryMetrics.values.toList();
@@ -316,12 +325,14 @@ class AnalyticsService {
   Future<List<ReorderSuggestion>> getReorderSuggestions() async {
     final products = _db.getAllProducts();
     final cutoffDate = DateTime.now().subtract(const Duration(days: 90));
-    final recentBills = _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
+    final recentBills =
+        _getAllBills().where((b) => b.datetime.isAfter(cutoffDate)).toList();
 
     final suggestions = <ReorderSuggestion>[];
 
     for (var product in products) {
-      if (product.quantityInStock <= 10) {  // Low stock threshold
+      if (product.quantityInStock <= 10) {
+        // Low stock threshold
         // Calculate avg daily usage
         int totalQtyInPeriod = 0;
         for (var bill in recentBills) {
@@ -332,7 +343,8 @@ class AnalyticsService {
           }
         }
 
-        final avgDailyUsage = totalQtyInPeriod > 0 ? totalQtyInPeriod / 90 : 0.5;
+        final avgDailyUsage =
+            totalQtyInPeriod > 0 ? totalQtyInPeriod / 90 : 0.5;
         final reorderQty = (avgDailyUsage * 15).ceil(); // 15-day buffer
 
         suggestions.add(ReorderSuggestion(
@@ -485,4 +497,5 @@ class ReorderSuggestion {
 }
 
 enum SortBy { quantity, revenue }
+
 enum TrendPeriod { daily, weekly }

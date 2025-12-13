@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/database_service.dart';
 
 class StoreProfileScreen extends StatefulWidget {
-  const StoreProfileScreen({Key? key}) : super(key: key);
+  const StoreProfileScreen({super.key});
 
   @override
   State<StoreProfileScreen> createState() => _StoreProfileScreenState();
@@ -108,15 +108,19 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                       decoration: BoxDecoration(
                         color: Colors.grey[200],
                         shape: BoxShape.circle,
-                        border: Border.all(color: Theme.of(context).primaryColor, width: 2),
+                        border: Border.all(
+                            color: Theme.of(context).primaryColor, width: 2),
                       ),
-                      child: Icon(Icons.store, size: 50, color: Colors.grey[400]),
+                      child:
+                          Icon(Icons.store, size: 50, color: Colors.grey[400]),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Image picker not implemented yet')),
+                          const SnackBar(
+                              content:
+                                  Text('Image picker not implemented yet')),
                         );
                       },
                       child: const Text('Upload Store Logo'),
@@ -125,49 +129,60 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              
+
               TextFormField(
                 controller: _storeNameController,
-                decoration: const InputDecoration(labelText: 'Store Name (e.g. Bharat Store)*'),
-                validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+                decoration: const InputDecoration(
+                    labelText: 'Store Name (e.g. Bharat Store)*'),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: 16),
-              
+
               TextFormField(
                 controller: _ownerNameController,
                 decoration: const InputDecoration(labelText: 'Owner Name*'),
-                validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: 16),
-              
+
               TextFormField(
                 controller: _mobileController,
                 decoration: const InputDecoration(labelText: 'Mobile Number*'),
                 keyboardType: TextInputType.phone,
-                validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: 16),
-              
+
               TextFormField(
                 controller: _addressController,
-                decoration: const InputDecoration(labelText: 'Store Address (Short)*'),
+                decoration:
+                    const InputDecoration(labelText: 'Store Address (Short)*'),
                 maxLines: 2,
-                validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: 16),
-              
+
               TextFormField(
                 controller: _gstinController,
-                decoration: const InputDecoration(labelText: 'GSTIN (Optional)'),
+                decoration:
+                    const InputDecoration(labelText: 'GSTIN (Optional)'),
                 textCapitalization: TextCapitalization.characters,
               ),
               const SizedBox(height: 32),
 
               ElevatedButton(
                 onPressed: _isLoading ? null : _saveProfile,
-                child: _isLoading 
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Save Profile'),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white))
+                    : const Text('Save Profile'),
               ),
             ],
           ),

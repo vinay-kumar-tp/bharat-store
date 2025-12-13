@@ -4,7 +4,7 @@ import '../../providers/login_viewmodel.dart';
 import 'login_otp_screen.dart';
 
 class LoginEmailScreen extends StatefulWidget {
-  const LoginEmailScreen({Key? key}) : super(key: key);
+  const LoginEmailScreen({super.key});
 
   @override
   State<LoginEmailScreen> createState() => _LoginEmailScreenState();
@@ -24,9 +24,9 @@ class _LoginEmailScreenState extends State<LoginEmailScreen> {
     if (_formKey.currentState!.validate()) {
       final email = _emailController.text.trim();
       final vm = context.read<LoginViewModel>();
-      
+
       final success = await vm.onEmailSubmit(email);
-      
+
       if (success && mounted) {
         Navigator.push(
           context,
@@ -52,11 +52,13 @@ class _LoginEmailScreenState extends State<LoginEmailScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Header
-              Icon(Icons.lock_person_outlined, size: 80, color: theme.primaryColor),
+              Icon(Icons.lock_person_outlined,
+                  size: 80, color: theme.primaryColor),
               const SizedBox(height: 24),
               Text(
                 'Welcome Back',
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -76,7 +78,8 @@ class _LoginEmailScreenState extends State<LoginEmailScreen> {
                   decoration: InputDecoration(
                     labelText: 'Email Address',
                     prefixIcon: const Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (value) {
                     if (value == null || !value.contains('@')) {
@@ -86,7 +89,7 @@ class _LoginEmailScreenState extends State<LoginEmailScreen> {
                   },
                 ),
               ),
-              
+
               const SizedBox(height: 24),
 
               // Error Message
@@ -107,9 +110,10 @@ class _LoginEmailScreenState extends State<LoginEmailScreen> {
                   onPressed: vm.isLoading ? null : _submit,
                   child: vm.isLoading
                       ? const SizedBox(
-                          height: 24, width: 24, 
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                        )
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2))
                       : const Text('Send Code'),
                 ),
               ),

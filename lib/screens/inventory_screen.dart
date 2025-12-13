@@ -6,7 +6,7 @@ import 'product_detail_screen.dart';
 import 'barcode_scanner_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({Key? key}) : super(key: key);
+  const InventoryScreen({super.key});
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -125,11 +125,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 _buildStatCard('Total Products', _products.length.toString()),
                 _buildStatCard(
                   'Low Stock',
-                  _products.where((p) => p.quantityInStock < 5).length.toString(),
+                  _products
+                      .where((p) => p.quantityInStock < 5)
+                      .length
+                      .toString(),
                 ),
                 _buildStatCard(
                   'Out of Stock',
-                  _products.where((p) => p.quantityInStock == 0).length.toString(),
+                  _products
+                      .where((p) => p.quantityInStock == 0)
+                      .length
+                      .toString(),
                 ),
               ],
             ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../services/analytics_service.dart';
 import '../services/pdf_export_service.dart';
 import 'top_sellers_report.dart';
@@ -11,7 +10,7 @@ import 'reorder_suggestions_screen.dart';
 import 'transaction_history_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
-  const ReportsScreen({Key? key}) : super(key: key);
+  const ReportsScreen({super.key});
 
   @override
   State<ReportsScreen> createState() => _ReportsScreenState();
@@ -37,7 +36,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     try {
       // Today's revenue
-      final trend = await _analytics.getSalesTrend(days: 1, period: TrendPeriod.daily);
+      final trend =
+          await _analytics.getSalesTrend(days: 1, period: TrendPeriod.daily);
       todayRevenue = trend.totalRevenue;
 
       // Low stock count
@@ -84,7 +84,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         children: [
                           const Text(
                             'Select Period',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 12),
                           Row(
@@ -135,7 +136,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          const Icon(Icons.shopping_bag, color: Colors.blue, size: 32),
+                          const Icon(Icons.shopping_bag,
+                              color: Colors.blue, size: 32),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(
@@ -143,7 +145,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                               children: [
                                 const Text(
                                   'Top Seller Today',
-                                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                                  style: TextStyle(
+                                      fontSize: 12, color: Colors.grey),
                                 ),
                                 Text(
                                   topSeller,
@@ -202,11 +205,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   const SizedBox(height: 12),
                   _reportCard(
                     title: '💰 Profit Insights',
-                    description: 'Most profitable products (if cost price available)',
+                    description:
+                        'Most profitable products (if cost price available)',
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ProfitInsightsReport(days: selectedDays),
+                        builder: (_) =>
+                            ProfitInsightsReport(days: selectedDays),
                       ),
                     ),
                   ),
@@ -217,7 +222,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => CategoryPerformanceReport(days: selectedDays),
+                        builder: (_) =>
+                            CategoryPerformanceReport(days: selectedDays),
                       ),
                     ),
                   ),
@@ -336,7 +342,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Generating PDF...')),
       );
-      
+
       final pdfService = PdfExportService(_analytics);
       final periodLabel = '$selectedDays days';
       await pdfService.generateAndShareReport(

@@ -9,13 +9,13 @@ import 'session_service.dart';
 class AuthService {
   final SessionService _sessionService = SessionService();
   final Uuid _uuid = const Uuid();
-  
+
   // ---------------------------------------------------------------------------
   // ⚠️ IMPORTANT: CONFIGURE YOUR SMTP SERVER HERE
   // For Gmail: Use App Password (https://myaccount.google.com/apppasswords)
   // ---------------------------------------------------------------------------
-  static const String _smtpEmail = '1ms23ad065@msrit.edu'; 
-  static const String _smtpPassword = 'csvmiowuqntzoajb'; 
+  static const String _smtpEmail = '1ms23ad065@msrit.edu';
+  static const String _smtpPassword = 'csvmiowuqntzoajb';
   // ---------------------------------------------------------------------------
 
   // In-Memory OTP Storage (Since Firestore might not be configured yet)
@@ -38,13 +38,14 @@ class AuthService {
     // Configure SMTP (Using Gmail preset for standard Gmail accounts)
     // Note: You must enable 2FA and generate an App Password for this to work.
     final smtpServer = gmail(_smtpEmail, _smtpPassword);
-    
+
     // Create Message
     final message = Message()
-      ..from = Address(_smtpEmail, 'Bharat Store Team')
+      ..from = const Address(_smtpEmail, 'Bharat Store Team')
       ..recipients.add(email)
       ..subject = 'Your Login Verification Code'
-      ..text = 'Your verification code is: $otp\n\nThis code expires in 5 minutes.\n\n- Bharat Store';
+      ..text =
+          'Your verification code is: $otp\n\nThis code expires in 5 minutes.\n\n- Bharat Store';
 
     try {
       final sendReport = await send(message, smtpServer);
@@ -95,7 +96,7 @@ class AuthService {
 
     // Store locally
     await _sessionService.writeSession(token, uid);
-    
+
     return session;
   }
 

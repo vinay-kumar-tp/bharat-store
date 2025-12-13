@@ -12,20 +12,20 @@ import 'screens/splash_session_check.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize Firebase (Expects google-services.json in android/app)
   try {
-     await Firebase.initializeApp(); 
+    await Firebase.initializeApp();
   } catch (e) {
-     print("Firebase Init Error: $e");
+    print("Firebase Init Error: $e");
   }
 
   await Hive.initFlutter();
   await Hive.openBox('settings');
-  
+
   final dbService = DatabaseService();
   await dbService.init(); // Ensure DB service is ready if needed
-  
+
   runApp(const MyApp());
 }
 

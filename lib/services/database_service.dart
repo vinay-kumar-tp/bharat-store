@@ -12,7 +12,8 @@ class DatabaseService {
   late Box<Transaction> _transactionBox;
   late Box _settingsBox;
 
-  Box<Product> get productBox => _productBox; // Expose for ValueListenableBuilder
+  Box<Product> get productBox =>
+      _productBox; // Expose for ValueListenableBuilder
 
   DatabaseService._();
 
@@ -33,7 +34,7 @@ class DatabaseService {
       } catch (e) {
         print('ProductAdapter already registered');
       }
-      
+
       try {
         if (!Hive.isAdapterRegistered(1)) {
           Hive.registerAdapter(ProductSourceAdapter());
@@ -41,7 +42,7 @@ class DatabaseService {
       } catch (e) {
         print('ProductSourceAdapter already registered');
       }
-      
+
       try {
         if (!Hive.isAdapterRegistered(2)) {
           Hive.registerAdapter(CartItemAdapter());
@@ -49,7 +50,7 @@ class DatabaseService {
       } catch (e) {
         print('CartItemAdapter already registered');
       }
-      
+
       try {
         if (!Hive.isAdapterRegistered(3)) {
           Hive.registerAdapter(TransactionAdapter());
@@ -165,7 +166,8 @@ class DatabaseService {
   }
 
   /// Update product stock
-  Future<Product?> updateProductStock(String productId, double newQuantity) async {
+  Future<Product?> updateProductStock(
+      String productId, double newQuantity) async {
     try {
       final product = getProductById(productId);
       if (product != null) {

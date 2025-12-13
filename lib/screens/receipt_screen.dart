@@ -8,11 +8,11 @@ class ReceiptScreen extends StatefulWidget {
   final Function(String paymentMethod, String? transactionId) onPaymentSuccess;
 
   const ReceiptScreen({
-    Key? key,
+    super.key,
     required this.cartItems,
     required this.total,
     required this.onPaymentSuccess,
-  }) : super(key: key);
+  });
 
   @override
   State<ReceiptScreen> createState() => _ReceiptScreenState();
@@ -20,7 +20,8 @@ class ReceiptScreen extends StatefulWidget {
 
 class _ReceiptScreenState extends State<ReceiptScreen> {
   late TextEditingController _amountController;
-  final TextEditingController _txnIdController = TextEditingController(); // Added
+  final TextEditingController _txnIdController =
+      TextEditingController(); // Added
   String? _selectedPaymentMethod;
   bool _isProcessingPayment = false;
 
@@ -29,42 +30,42 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
       name: 'Google Pay',
       icon: '🔵',
       upiId: 'merchant@googleplay',
-      color: Color(0xFF4285F4),
+      color: const Color(0xFF4285F4),
       description: 'Quick & Secure',
     ),
     PaymentMethod(
       name: 'PhonePe',
       icon: '💜',
       upiId: 'merchant@ybl',
-      color: Color(0xFF5E2D84),
+      color: const Color(0xFF5E2D84),
       description: 'Cashback Offers',
     ),
     PaymentMethod(
       name: 'Paytm',
       icon: '🔵',
       upiId: 'merchant@paytm',
-      color: Color(0xFF002970),
+      color: const Color(0xFF002970),
       description: 'Fast Payment',
     ),
     PaymentMethod(
       name: 'BHIM',
       icon: '🏦',
       upiId: 'merchant@okaxis',
-      color: Color(0xFF1F4E78),
+      color: const Color(0xFF1F4E78),
       description: 'Government App',
     ),
     PaymentMethod(
       name: 'WhatsApp Pay',
       icon: '💬',
       upiId: 'merchant@whatsapp',
-      color: Color(0xFF25D366),
+      color: const Color(0xFF25D366),
       description: 'Simple & Easy',
     ),
     PaymentMethod(
       name: 'Cash',
       icon: '💵',
       upiId: null,
-      color: Color(0xFF4CAF50),
+      color: const Color(0xFF4CAF50),
       description: 'Pay at Counter',
     ),
   ];
@@ -72,7 +73,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   @override
   void initState() {
     super.initState();
-    _amountController = TextEditingController(text: (widget.total / 100).toStringAsFixed(2));
+    _amountController =
+        TextEditingController(text: (widget.total / 100).toStringAsFixed(2));
   }
 
   @override
@@ -104,12 +106,12 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     }
 
     if (_selectedPaymentMethod != 'Cash' && _txnIdController.text.isEmpty) {
-       // Validate Transaction ID for online payments
-       // Making it optional if user doesn't have it, but prompted?
-       // User requirement: "and the transaction id if they have paid it through the online like using the upi etc"
-       // I'll make it mandatory for better record keeping, or warn.
-       // Let's make it mandatory for now as per "there should be no flaws".
-       ScaffoldMessenger.of(context).showSnackBar(
+      // Validate Transaction ID for online payments
+      // Making it optional if user doesn't have it, but prompted?
+      // User requirement: "and the transaction id if they have paid it through the online like using the upi etc"
+      // I'll make it mandatory for better record keeping, or warn.
+      // Let's make it mandatory for now as per "there should be no flaws".
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter Transaction ID / UTR')),
       );
       return;
@@ -124,10 +126,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Payment successful!')),
         );
-        widget.onPaymentSuccess(
-            _selectedPaymentMethod!,
-            _selectedPaymentMethod == 'Cash' ? null : _txnIdController.text
-        );
+        widget.onPaymentSuccess(_selectedPaymentMethod!,
+            _selectedPaymentMethod == 'Cash' ? null : _txnIdController.text);
         Navigator.pop(context);
       }
     });
@@ -204,7 +204,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                     final itemTotal = (pricePerUnit * quantity).toInt();
 
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
                         border: Border(
                           bottom: BorderSide(color: Colors.grey.shade200),
@@ -219,11 +220,14 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                               children: [
                                 Text(
                                   product.name,
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600),
                                 ),
                                 Text(
                                   '$quantity ${product.unit}',
-                                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                                  style: TextStyle(
+                                      color: Colors.grey.shade600,
+                                      fontSize: 12),
                                 ),
                               ],
                             ),
@@ -240,7 +244,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             ),
@@ -305,14 +309,16 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                         width: isSelected ? 3 : 2,
                       ),
                       borderRadius: BorderRadius.circular(16),
-                      color: isSelected ? method.color.withOpacity(0.1) : Colors.white,
+                      color: isSelected
+                          ? method.color.withOpacity(0.1)
+                          : Colors.white,
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
                                 color: method.color.withOpacity(0.3),
                                 blurRadius: 8,
                                 spreadRadius: 2,
-                                )
+                              )
                             ]
                           : [],
                     ),
@@ -326,7 +332,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                             color: method.color.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Text(method.icon, style: const TextStyle(fontSize: 36)),
+                          child: Text(method.icon,
+                              style: const TextStyle(fontSize: 36)),
                         ),
                         const SizedBox(height: 12),
                         // Payment method name
@@ -334,7 +341,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                           method.name,
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                            fontWeight:
+                                isSelected ? FontWeight.bold : FontWeight.w600,
                             color: isSelected ? method.color : Colors.black,
                           ),
                           textAlign: TextAlign.center,
@@ -400,11 +408,12 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                   const SizedBox(height: 12),
                   Text(
                     'Amount: ₹${(widget.total / 100).toStringAsFixed(2)}',
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w600),
                   ),
-                   const SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   // Transaction ID Input
-                   Padding(
+                  Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: TextField(
                       controller: _txnIdController,
@@ -412,7 +421,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                         labelText: 'Enter Transaction ID / UTR',
                         border: OutlineInputBorder(),
                         helperText: 'Required for online payments',
-                         prefixIcon: Icon(Icons.receipt_long),
+                        prefixIcon: Icon(Icons.receipt_long),
                       ),
                     ),
                   ),
@@ -432,7 +441,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
                     : const Text('Complete Payment'),
@@ -443,7 +453,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
               width: double.infinity,
               height: 48,
               child: OutlinedButton(
-                onPressed: _isProcessingPayment ? null : () => Navigator.pop(context),
+                onPressed:
+                    _isProcessingPayment ? null : () => Navigator.pop(context),
                 child: const Text('Cancel'),
               ),
             ),

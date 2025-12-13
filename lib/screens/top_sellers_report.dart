@@ -4,7 +4,7 @@ import '../services/analytics_service.dart';
 class TopSellersReport extends StatefulWidget {
   final int days;
 
-  const TopSellersReport({Key? key, required this.days}) : super(key: key);
+  const TopSellersReport({super.key, required this.days});
 
   @override
   State<TopSellersReport> createState() => _TopSellersReportState();
@@ -45,7 +45,8 @@ class _TopSellersReportState extends State<TopSellersReport> {
                   children: [
                     const Text(
                       'Sort By',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -126,7 +127,7 @@ class _TopSellersReportState extends State<TopSellersReport> {
                                     Container(
                                       width: 40,
                                       height: 40,
-                                      decoration: BoxDecoration(
+                                      decoration: const BoxDecoration(
                                         color: Colors.blue,
                                         shape: BoxShape.circle,
                                       ),
@@ -143,7 +144,8 @@ class _TopSellersReportState extends State<TopSellersReport> {
                                     const SizedBox(width: 16),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             product.name,
@@ -166,10 +168,12 @@ class _TopSellersReportState extends State<TopSellersReport> {
                                 ),
                                 const SizedBox(height: 12),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Quantity',
@@ -188,7 +192,8 @@ class _TopSellersReportState extends State<TopSellersReport> {
                                       ],
                                     ),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
                                         Text(
                                           'Revenue',
@@ -229,7 +234,8 @@ class _TopSellersReportState extends State<TopSellersReport> {
                           Expanded(
                             child: Text(
                               'Keep these best sellers in stock and prioritize display space for them.',
-                              style: TextStyle(color: Colors.blue[900], fontSize: 12),
+                              style: TextStyle(
+                                  color: Colors.blue[900], fontSize: 12),
                             ),
                           ),
                         ],

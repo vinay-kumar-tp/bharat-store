@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/analytics_service.dart';
 import '../services/database_service.dart';
-import '../models/product.dart';
 import '../providers/language_provider.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -10,10 +9,10 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback onInventory;
 
   const DashboardScreen({
-    Key? key,
+    super.key,
     required this.onNewSale,
     required this.onInventory,
-  }) : super(key: key);
+  });
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -26,7 +25,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _todayOrders = 0;
   int _lowStockCount = 0;
   String _topItem = 'None';
-  
+
   String _storeName = 'My Store';
   String _ownerName = 'Shopkeeper';
   String _greetingKey = 'good_morning';
@@ -52,9 +51,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
     try {
-      final trend = await _analytics.getSalesTrend(days: 1, period: TrendPeriod.daily);
+      final trend =
+          await _analytics.getSalesTrend(days: 1, period: TrendPeriod.daily);
       final stockSchema = await _analytics.getStockSummary();
-      final topSellers = await _analytics.getTopSellingProducts(days: 1, sortBy: SortBy.revenue);
+      final topSellers = await _analytics.getTopSellingProducts(
+          days: 1, sortBy: SortBy.revenue);
       final profile = DatabaseService().getStoreProfile();
 
       setState(() {
@@ -62,12 +63,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _todayOrders = trend.billCount;
         _lowStockCount = stockSchema.lowStockCount;
         _topItem = topSellers.isNotEmpty ? topSellers.first.name : 'None';
-        
+
         if (profile != null) {
           _storeName = profile['storeName'] ?? 'My Store';
           _ownerName = profile['ownerName'] ?? 'Shopkeeper';
         }
-        
+
         _isLoading = false;
       });
     } catch (e) {
@@ -99,7 +100,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                               Text(
+                              Text(
                                 'Bharat Store',
                                 style: TextStyle(
                                   fontSize: 14,
@@ -149,7 +150,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             borderRadius: BorderRadius.circular(24),
                             boxShadow: [
                               BoxShadow(
-                                color: theme.colorScheme.primary.withOpacity(0.3),
+                                color:
+                                    theme.colorScheme.primary.withOpacity(0.3),
                                 blurRadius: 20,
                                 offset: const Offset(0, 10),
                               ),
@@ -210,7 +212,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       // Metrics Grid
                       Text(
                         lang.translate('todays_overview'),
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
                       GridView.count(

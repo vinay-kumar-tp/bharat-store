@@ -10,9 +10,9 @@ class BarcodeScannerScreen extends StatefulWidget {
   final bool isCheckout;
 
   const BarcodeScannerScreen({
-    Key? key,
+    super.key,
     this.isCheckout = false,
-  }) : super(key: key);
+  });
 
   @override
   State<BarcodeScannerScreen> createState() => _BarcodeScannerScreenState();
@@ -75,13 +75,14 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           _addToCart(product);
         } else {
           // Inventory Mode
-          
+
           // If product is already saved in DB, show details
           if (product.isInBox) {
             _navigateToProductDetails(product);
           } else {
             // New product from API - Go to Add Screen to fill Price/Qty/etc.
-            _navigateToManualAddScreen(product.barcode, initialProduct: product);
+            _navigateToManualAddScreen(product.barcode,
+                initialProduct: product);
           }
         }
       } else {
@@ -98,39 +99,41 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         // Resume scanning after brief delay
         await Future.delayed(const Duration(milliseconds: 1500));
         if (mounted && !widget.isCheckout && _lastScannedBarcode == null) {
-             // Only restart if we cleared barcode (meaning we handled it? No wait)
-             // Actually logic in finally block needs to be careful not to restart if we navigated away?
-             // But navigation happens in other methods.
-             // If we navigated, we don't want to restart immediately?
-             // But existing logic was:
-             // await _scannerController.start() if mounted...
+          // Only restart if we cleared barcode (meaning we handled it? No wait)
+          // Actually logic in finally block needs to be careful not to restart if we navigated away?
+          // But navigation happens in other methods.
+          // If we navigated, we don't want to restart immediately?
+          // But existing logic was:
+          // await _scannerController.start() if mounted...
         }
-        
+
         // Reset processing state
-         setState(() {
+        setState(() {
           _isProcessing = false;
           _lastScannedBarcode = null;
         });
-        
-        if (mounted && !widget.isCheckout) { 
-             // Logic to restart is handled in .then of navigation usually,
-             // but here we might need to restart if we didn't navigate?
-             // If we navigated, `_scannerController` is managed in `.then`.
-             // If we didn't navigate (e.g. error), we restart here.
+
+        if (mounted && !widget.isCheckout) {
+          // Logic to restart is handled in .then of navigation usually,
+          // but here we might need to restart if we didn't navigate?
+          // If we navigated, `_scannerController` is managed in `.then`.
+          // If we didn't navigate (e.g. error), we restart here.
         }
       }
     }
   }
 
   void _navigateToProductDetails(Product product) {
-    Navigator.of(context).push(
+    Navigator.of(context)
+        .push(
       MaterialPageRoute(
         builder: (context) => ProductDetailScreen(
           product: product,
           isNew: !product.isInBox,
         ),
       ),
-    ).then((_) {
+    )
+        .then((_) {
       // Resume scanning after navigation
       if (mounted) {
         _scannerController.start();
@@ -138,17 +141,19 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       }
     });
   }
-  
+
   // Updated to accept initialProduct
   void _navigateToManualAddScreen(String barcode, {Product? initialProduct}) {
-    Navigator.of(context).push(
+    Navigator.of(context)
+        .push(
       MaterialPageRoute(
         builder: (context) => AddProductScreen(
           initialBarcode: barcode,
           initialProduct: initialProduct,
         ),
       ),
-    ).then((_) {
+    )
+        .then((_) {
       if (mounted) {
         _scannerController.start();
         setState(() => _statusText = 'Ready to scan...');
@@ -210,7 +215,8 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: 'Quantity (${product.unit})',
                 border: const OutlineInputBorder(),

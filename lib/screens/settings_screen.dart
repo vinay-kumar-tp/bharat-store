@@ -5,17 +5,16 @@ import '../providers/language_provider.dart';
 import 'store_profile_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({Key? key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-
   void _showLanguageDialog() {
     final langProvider = Provider.of<LanguageProvider>(context, listen: false);
-    
+
     showDialog(
       context: context,
       builder: (context) => SimpleDialog(
@@ -44,11 +43,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
-              value: '58mm',
+              initialValue: '58mm',
               decoration: const InputDecoration(labelText: 'Paper Size'),
               items: const [
                 DropdownMenuItem(value: '58mm', child: Text('58mm Thermal')),
-                DropdownMenuItem(value: '80mm', child: Text('80mm Thermal (Big)')),
+                DropdownMenuItem(
+                    value: '80mm', child: Text('80mm Thermal (Big)')),
                 DropdownMenuItem(value: 'a4', child: Text('A4 Standard')),
               ],
               onChanged: (v) {},
@@ -59,12 +59,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: true,
               onChanged: (v) {},
             ),
-             const SizedBox(height: 8),
-             OutlinedButton(onPressed: (){}, child: const Text('Test Print')),
+            const SizedBox(height: 8),
+            OutlinedButton(onPressed: () {}, child: const Text('Test Print')),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close')),
         ],
       ),
     );
@@ -76,7 +78,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final lang = Provider.of<LanguageProvider>(context);
 
     // Get current language name
-    final currentLangName = lang.languageNames[lang.currentLanguage] ?? 'English';
+    final currentLangName =
+        lang.languageNames[lang.currentLanguage] ?? 'English';
 
     return Scaffold(
       appBar: AppBar(title: Text(lang.translate('settings'))),
@@ -95,13 +98,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const Divider(),
           _buildSectionHeader('Store & POS'),
-           ListTile(
+          ListTile(
             leading: const Icon(Icons.store),
             title: Text(lang.translate('store_profile')),
-             subtitle: const Text('Manage branding & details'),
+            subtitle: const Text('Manage branding & details'),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: () {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const StoreProfileScreen()));
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const StoreProfileScreen()));
             },
           ),
           ListTile(
@@ -118,9 +124,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: _showPrinterDialog,
           ),
-           const Divider(),
+          const Divider(),
           _buildSectionHeader('About'),
-           ListTile(
+          ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(lang.translate('app_version')),
             subtitle: const Text('Bharat Store v1.0.0'),

@@ -3,7 +3,7 @@ import '../services/analytics_service.dart';
 
 class SlowMovingReport extends StatefulWidget {
   final int days;
-  const SlowMovingReport({Key? key, required this.days}) : super(key: key);
+  const SlowMovingReport({super.key, required this.days});
 
   @override
   State<SlowMovingReport> createState() => _SlowMovingReportState();
@@ -28,7 +28,8 @@ class _SlowMovingReportState extends State<SlowMovingReport> {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: Text('No slow-moving items found', style: TextStyle(color: Colors.grey[600])),
+                  child: Text('No slow-moving items found',
+                      style: TextStyle(color: Colors.grey[600])),
                 ),
               );
             }
@@ -51,9 +52,12 @@ class _SlowMovingReportState extends State<SlowMovingReport> {
                             Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: item.isDead ? Colors.red : Colors.orange,
+                                    color: item.isDead
+                                        ? Colors.red
+                                        : Colors.orange,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
@@ -69,7 +73,8 @@ class _SlowMovingReportState extends State<SlowMovingReport> {
                                 Expanded(
                                   child: Text(
                                     item.name,
-                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w600),
                                   ),
                                 ),
                               ],
@@ -78,9 +83,12 @@ class _SlowMovingReportState extends State<SlowMovingReport> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
-                                _metric('Stock', '${item.currentStock.toStringAsFixed(1)} ${item.unit}'),
-                                _metric('Sold (${widget.days}d)', item.soldInPeriod.toStringAsFixed(1)),
-                                _metric('No Sale', '${item.daysSinceLastSale} days'),
+                                _metric('Stock',
+                                    '${item.currentStock.toStringAsFixed(1)} ${item.unit}'),
+                                _metric('Sold (${widget.days}d)',
+                                    item.soldInPeriod.toStringAsFixed(1)),
+                                _metric('No Sale',
+                                    '${item.daysSinceLastSale} days'),
                               ],
                             ),
                           ],
@@ -92,7 +100,9 @@ class _SlowMovingReportState extends State<SlowMovingReport> {
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Colors.orange[50], borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(
+                      color: Colors.orange[50],
+                      borderRadius: BorderRadius.circular(8)),
                   child: Row(
                     children: [
                       const Icon(Icons.info, color: Colors.orange),
@@ -100,7 +110,8 @@ class _SlowMovingReportState extends State<SlowMovingReport> {
                       Expanded(
                         child: Text(
                           'Consider discounting or returning to supplier. Red items have 0 sales.',
-                          style: TextStyle(color: Colors.orange[900], fontSize: 12),
+                          style: TextStyle(
+                              color: Colors.orange[900], fontSize: 12),
                         ),
                       ),
                     ],
@@ -118,7 +129,8 @@ class _SlowMovingReportState extends State<SlowMovingReport> {
     return Column(
       children: [
         Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 11)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+        Text(value,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
       ],
     );
   }

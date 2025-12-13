@@ -9,10 +9,10 @@ class ProductDetailScreen extends StatefulWidget {
   final bool isNew;
 
   const ProductDetailScreen({
-    Key? key,
+    super.key,
     required this.product,
     this.isNew = false,
-  }) : super(key: key);
+  });
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -203,8 +203,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   onTap: () => setState(() => _isEditing = true),
                 ),
                 PopupMenuItem(
-                  child: const Text('Delete'),
                   onTap: _deleteProduct,
+                  child: const Text('Delete'),
                 ),
               ],
             ),
@@ -279,10 +279,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               _buildTextField('Unit', _unitController),
               const SizedBox(height: 16),
               _buildTextField('Price (₹)', _priceController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true)),
               const SizedBox(height: 16),
               _buildTextField('Stock Quantity', _stockController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true)),
             ] else ...[
               _buildDisplayField('Product Name', _product.name),
               const SizedBox(height: 12),
@@ -295,7 +297,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               _buildDisplayField('Stock', _product.quantityInStock.toString()),
             ],
 
-            if (_product.description != null && _product.description!.isNotEmpty) ...[
+            if (_product.description != null &&
+                _product.description!.isNotEmpty) ...[
               const SizedBox(height: 20),
               const Text(
                 'Description',
@@ -308,7 +311,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ],
 
-            if (_product.ingredients != null && _product.ingredients!.isNotEmpty) ...[
+            if (_product.ingredients != null &&
+                _product.ingredients!.isNotEmpty) ...[
               const SizedBox(height: 20),
               const Text(
                 'Ingredients',
@@ -371,7 +375,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: value == 'In Stock' ? Colors.green[100] : Colors.orange[100],
+              color:
+                  value == 'In Stock' ? Colors.green[100] : Colors.orange[100],
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
@@ -379,12 +384,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: value == 'In Stock' ? Colors.green[900] : Colors.orange[900],
+                color: value == 'In Stock'
+                    ? Colors.green[900]
+                    : Colors.orange[900],
               ),
             ),
           )
         else
-          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
       ],
     );
   }

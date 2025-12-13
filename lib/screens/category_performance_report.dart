@@ -3,10 +3,11 @@ import '../services/analytics_service.dart';
 
 class CategoryPerformanceReport extends StatefulWidget {
   final int days;
-  const CategoryPerformanceReport({Key? key, required this.days}) : super(key: key);
+  const CategoryPerformanceReport({super.key, required this.days});
 
   @override
-  State<CategoryPerformanceReport> createState() => _CategoryPerformanceReportState();
+  State<CategoryPerformanceReport> createState() =>
+      _CategoryPerformanceReportState();
 }
 
 class _CategoryPerformanceReportState extends State<CategoryPerformanceReport> {
@@ -28,7 +29,8 @@ class _CategoryPerformanceReportState extends State<CategoryPerformanceReport> {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: Text('No category data', style: TextStyle(color: Colors.grey[600])),
+                  child: Text('No category data',
+                      style: TextStyle(color: Colors.grey[600])),
                 ),
               );
             }
@@ -43,19 +45,24 @@ class _CategoryPerformanceReportState extends State<CategoryPerformanceReport> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Total Revenue by Category', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                        const Text('Total Revenue by Category',
+                            style: TextStyle(color: Colors.grey, fontSize: 12)),
                         Text(
                           '₹${(categoryPerformance.totalRevenue / 100).toStringAsFixed(0)}',
-                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
-                        Text('${items.length} categories', style: TextStyle(color: Colors.grey[600])),
+                        Text('${items.length} categories',
+                            style: TextStyle(color: Colors.grey[600])),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text('Revenue Distribution', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                const Text('Revenue Distribution',
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 12),
                 ListView.builder(
                   shrinkWrap: true,
@@ -63,7 +70,9 @@ class _CategoryPerformanceReportState extends State<CategoryPerformanceReport> {
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final item = items[index];
-                    final percentage = maxRevenue > 0 ? (item.totalRevenue / maxRevenue * 100) : 0;
+                    final percentage = maxRevenue > 0
+                        ? (item.totalRevenue / maxRevenue * 100)
+                        : 0;
                     return Card(
                       child: Padding(
                         padding: const EdgeInsets.all(12),
@@ -73,8 +82,14 @@ class _CategoryPerformanceReportState extends State<CategoryPerformanceReport> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Expanded(child: Text(item.category, style: const TextStyle(fontWeight: FontWeight.w600))),
-                                Text('₹${(item.totalRevenue / 100).toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                Expanded(
+                                    child: Text(item.category,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600))),
+                                Text(
+                                    '₹${(item.totalRevenue / 100).toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold)),
                               ],
                             ),
                             const SizedBox(height: 8),
@@ -83,14 +98,18 @@ class _CategoryPerformanceReportState extends State<CategoryPerformanceReport> {
                               child: LinearProgressIndicator(
                                 value: percentage / 100,
                                 minHeight: 8,
-                                valueColor: AlwaysStoppedAnimation(_getColorForIndex(index)),
+                                valueColor: AlwaysStoppedAnimation(
+                                    _getColorForIndex(index)),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('${percentage.toStringAsFixed(1)}% of revenue', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                                Text(
+                                    '${percentage.toStringAsFixed(1)}% of revenue',
+                                    style: TextStyle(
+                                        color: Colors.grey[600], fontSize: 12)),
                               ],
                             ),
                           ],
@@ -108,7 +127,13 @@ class _CategoryPerformanceReportState extends State<CategoryPerformanceReport> {
   }
 
   Color _getColorForIndex(int index) {
-    final colors = [Colors.blue, Colors.green, Colors.orange, Colors.red, Colors.purple];
+    final colors = [
+      Colors.blue,
+      Colors.green,
+      Colors.orange,
+      Colors.red,
+      Colors.purple
+    ];
     return colors[index % colors.length];
   }
 }

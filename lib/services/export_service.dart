@@ -14,7 +14,16 @@ class ExportService {
 
       // Prepare CSV rows
       final List<List<dynamic>> rows = [
-        ['Barcode', 'Name', 'Brand', 'Unit', 'Price (₹)', 'Stock', 'Source', 'Created'],
+        [
+          'Barcode',
+          'Name',
+          'Brand',
+          'Unit',
+          'Price (₹)',
+          'Stock',
+          'Source',
+          'Created'
+        ],
       ];
 
       for (var product in products) {
@@ -73,7 +82,8 @@ class ExportService {
       final csvData = const ListToCsvConverter().convert(rows);
 
       final directory = await getApplicationDocumentsDirectory();
-      final fileName = 'transactions_${DateTime.now().millisecondsSinceEpoch}.csv';
+      final fileName =
+          'transactions_${DateTime.now().millisecondsSinceEpoch}.csv';
       final file = File('${directory.path}/$fileName');
 
       await file.writeAsString(csvData);

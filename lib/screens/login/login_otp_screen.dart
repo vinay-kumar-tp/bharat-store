@@ -7,20 +7,25 @@ import '../home_screen.dart'; // Redirect to HomeShell on success
 class LoginOtpScreen extends StatefulWidget {
   final String email;
 
-  const LoginOtpScreen({Key? key, required this.email}) : super(key: key);
+  const LoginOtpScreen({super.key, required this.email});
 
   @override
   State<LoginOtpScreen> createState() => _LoginOtpScreenState();
 }
 
 class _LoginOtpScreenState extends State<LoginOtpScreen> {
-  final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers =
+      List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
   @override
   void dispose() {
-    for (var c in _controllers) c.dispose();
-    for (var f in _focusNodes) f.dispose();
+    for (var c in _controllers) {
+      c.dispose();
+    }
+    for (var f in _focusNodes) {
+      f.dispose();
+    }
     super.dispose();
   }
 
@@ -34,7 +39,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
     if (success && mounted) {
       // Refresh session state
       await context.read<SessionViewModel>().checkActiveSession();
-      
+
       // Navigate to Home
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => const HomeScreen()),
@@ -49,7 +54,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
     } else if (value.isEmpty && index > 0) {
       _focusNodes[index - 1].requestFocus();
     }
-    
+
     // Auto submit if full
     if (_controllers.every((c) => c.text.isNotEmpty)) {
       _verify();
@@ -72,7 +77,8 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
               const SizedBox(height: 24),
               Text(
                 'Enter Verification Code',
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -95,10 +101,12 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
                       maxLength: 1,
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 24, fontWeight: FontWeight.bold),
                       decoration: InputDecoration(
                         counterText: '',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8)),
                       ),
                       onChanged: (val) => _onDigitChanged(index, val),
                     ),
@@ -123,7 +131,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
 
               const Spacer(),
 
-               // Error Message
+              // Error Message
               if (vm.errorMessage != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -140,9 +148,10 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                   onPressed: vm.isLoading ? null : _verify,
                   child: vm.isLoading
                       ? const SizedBox(
-                          height: 24, width: 24, 
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                        )
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2))
                       : const Text('Verify'),
                 ),
               ),

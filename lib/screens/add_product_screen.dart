@@ -8,10 +8,10 @@ class AddProductScreen extends StatefulWidget {
   final Product? initialProduct;
 
   const AddProductScreen({
-    Key? key,
+    super.key,
     this.initialBarcode,
     this.initialProduct,
-  }) : super(key: key);
+  });
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -34,12 +34,25 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   // Unit options with autocomplete
   final List<String> unitOptions = [
-    'kg', 'grams', 'g', 'mg',
-    'liters', 'l', 'ml',
-    'pieces', 'pcs', 'units',
-    'meters', 'm', 'cm', 'mm',
-    'boxes', 'cartons', 'packs',
-    'dozen', 'bunch'
+    'kg',
+    'grams',
+    'g',
+    'mg',
+    'liters',
+    'l',
+    'ml',
+    'pieces',
+    'pcs',
+    'units',
+    'meters',
+    'm',
+    'cm',
+    'mm',
+    'boxes',
+    'cartons',
+    'packs',
+    'dozen',
+    'bunch'
   ];
 
   List<String> filteredUnits = [];
@@ -58,13 +71,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _brandController = TextEditingController(text: p.brand ?? '');
       _descriptionController = TextEditingController(text: p.description ?? '');
       _unitController = TextEditingController(text: p.unit);
-      _priceController =
-          TextEditingController(text: (p.defaultPrice / 100).toStringAsFixed(2));
-      _stockController = TextEditingController(text: p.quantityInStock.toString());
+      _priceController = TextEditingController(
+          text: (p.defaultPrice / 100).toStringAsFixed(2));
+      _stockController =
+          TextEditingController(text: p.quantityInStock.toString());
       _taxRateController = TextEditingController(
         text: (p.taxRate ?? 0).toStringAsFixed(2),
       );
-      _lowStockLimitController = TextEditingController(text: p.lowStockLimit.toString());
+      _lowStockLimitController =
+          TextEditingController(text: p.lowStockLimit.toString());
     } else {
       _nameController = TextEditingController();
       _brandController = TextEditingController();
@@ -129,15 +144,19 @@ class _AddProductScreenState extends State<AddProductScreen> {
       final price = (double.parse(_priceController.text) * 100).toInt();
       final stock = double.parse(_stockController.text);
       final taxRate = double.tryParse(_taxRateController.text);
-      final lowStockLimit = double.tryParse(_lowStockLimitController.text) ?? 5.0;
+      final lowStockLimit =
+          double.tryParse(_lowStockLimitController.text) ?? 5.0;
 
       // Generate a unique barcode if not provided (using timestamp)
-      final barcode = widget.initialProduct?.barcode ?? 'MAN_${DateTime.now().millisecondsSinceEpoch}';
+      final barcode = widget.initialProduct?.barcode ??
+          'MAN_${DateTime.now().millisecondsSinceEpoch}';
 
       final product = Product(
         barcode: barcode,
         name: _nameController.text.trim(),
-        brand: _brandController.text.trim().isEmpty ? null : _brandController.text.trim(),
+        brand: _brandController.text.trim().isEmpty
+            ? null
+            : _brandController.text.trim(),
         description: _descriptionController.text.trim().isEmpty
             ? null
             : _descriptionController.text.trim(),
@@ -181,7 +200,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Image Preview (if available from API)
-            if (widget.initialProduct != null && widget.initialProduct!.images.isNotEmpty)
+            if (widget.initialProduct != null &&
+                widget.initialProduct!.images.isNotEmpty)
               Container(
                 height: 200,
                 width: double.infinity,
@@ -196,8 +216,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   child: Image.network(
                     widget.initialProduct!.images.first,
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => 
-                        const Center(child: Icon(Icons.broken_image, size: 50, color: Colors.grey)),
+                    errorBuilder: (context, error, stackTrace) => const Center(
+                        child: Icon(Icons.broken_image,
+                            size: 50, color: Colors.grey)),
                   ),
                 ),
               ),
@@ -213,8 +234,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             const SizedBox(height: 16),
             _buildTextField('Brand', _brandController),
             const SizedBox(height: 16),
-            _buildTextField('Description', _descriptionController,
-                maxLines: 3),
+            _buildTextField('Description', _descriptionController, maxLines: 3),
             const SizedBox(height: 20),
 
             const Text(
@@ -231,7 +251,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: _buildTextField('Price (₹)', _priceController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true)),
                 ),
               ],
             ),
@@ -261,18 +282,22 @@ class _AddProductScreenState extends State<AddProductScreen> {
               children: [
                 Expanded(
                   child: _buildTextField('Stock Qty', _stockController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: _buildTextField('Low Stock Limit', _lowStockLimitController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+                  child: _buildTextField(
+                      'Low Stock Limit', _lowStockLimitController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true)),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             _buildTextField('Tax Rate (%)', _taxRateController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true)),
             const SizedBox(height: 40),
 
             // Action buttons
@@ -287,7 +312,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
                     : const Text('Save Product'),

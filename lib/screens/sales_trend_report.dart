@@ -4,7 +4,7 @@ import '../services/analytics_service.dart';
 
 class SalesTrendReport extends StatefulWidget {
   final int days;
-  const SalesTrendReport({Key? key, required this.days}) : super(key: key);
+  const SalesTrendReport({super.key, required this.days});
 
   @override
   State<SalesTrendReport> createState() => _SalesTrendReportState();
@@ -16,17 +16,18 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       appBar: AppBar(title: const Text('Sales Trend')),
       body: FutureBuilder<SalesTrend>(
-        future: _analytics.getSalesTrend(days: widget.days, period: TrendPeriod.daily),
+        future: _analytics.getSalesTrend(
+            days: widget.days, period: TrendPeriod.daily),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-             return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: Text('Error: ${snapshot.error}'));
           }
           if (!snapshot.hasData) {
             return const Center(child: Text('No data'));
@@ -35,11 +36,12 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
           final trend = snapshot.data!;
           // Prepare data for chart
           // We only take the last 7 items if list is long to avoid overcrowding the bar chart
-          final metricsToShow = trend.dailyMetrics.length > 10 
-              ? trend.dailyMetrics.sublist(trend.dailyMetrics.length - 10) 
+          final metricsToShow = trend.dailyMetrics.length > 10
+              ? trend.dailyMetrics.sublist(trend.dailyMetrics.length - 10)
               : trend.dailyMetrics;
-          
-          final maxRevenue = metricsToShow.fold<int>(0, (max, m) => m.totalRevenue > max ? m.totalRevenue : max);
+
+          final maxRevenue = metricsToShow.fold<int>(
+              0, (max, m) => m.totalRevenue > max ? m.totalRevenue : max);
 
           return Padding(
             padding: const EdgeInsets.all(16),
@@ -47,14 +49,15 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Summary Card
-                 Card(
+                Card(
                   color: theme.colorScheme.primaryContainer,
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Total Revenue', style: theme.textTheme.labelMedium),
+                        Text('Total Revenue',
+                            style: theme.textTheme.labelMedium),
                         const SizedBox(height: 4),
                         Text(
                           '₹${(trend.totalRevenue / 100).toStringAsFixed(0)}',
@@ -68,14 +71,17 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Chart Section
-                Text('Revenue Trend (Last ${metricsToShow.length} Days)', style: theme.textTheme.titleMedium),
+                Text('Revenue Trend (Last ${metricsToShow.length} Days)',
+                    style: theme.textTheme.titleMedium),
                 const SizedBox(height: 16),
                 Expanded(
                   child: Card(
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.grey.withOpacity(0.2))),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(color: Colors.grey.withOpacity(0.2))),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: BarChart(
@@ -85,14 +91,19 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
                           barTouchData: BarTouchData(
                             enabled: true,
                             touchTooltipData: BarTouchTooltipData(
-                              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                              getTooltipItem:
+                                  (group, groupIndex, rod, rodIndex) {
                                 return BarTooltipItem(
-                                  metricsToShow[group.x.toInt()].label + '\n',
-                                  const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                  '${metricsToShow[group.x.toInt()].label}\n',
+                                  const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold),
                                   children: [
                                     TextSpan(
-                                      text: '₹${(rod.toY / 100).toStringAsFixed(0)}',
-                                      style: const TextStyle(color: Colors.yellow),
+                                      text:
+                                          '₹${(rod.toY / 100).toStringAsFixed(0)}',
+                                      style:
+                                          const TextStyle(color: Colors.yellow),
                                     ),
                                   ],
                                 );
@@ -104,21 +115,31 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
                             bottomTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
-                                getTitlesWidget: (double value, TitleMeta meta) {
-                                  if (value < 0 || value >= metricsToShow.length) return const SizedBox();
+                                getTitlesWidget:
+                                    (double value, TitleMeta meta) {
+                                  if (value < 0 ||
+                                      value >= metricsToShow.length) {
+                                    return const SizedBox();
+                                  }
                                   // Show simple label (e.g. "12 Dec")
                                   // Taking first 3 chars or splitting
-                                  final label = metricsToShow[value.toInt()].label.split(' ')[0]; 
+                                  final label = metricsToShow[value.toInt()]
+                                      .label
+                                      .split(' ')[0];
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 8),
-                                    child: Text(label, style: const TextStyle(fontSize: 10)),
+                                    child: Text(label,
+                                        style: const TextStyle(fontSize: 10)),
                                   );
                                 },
                               ),
                             ),
-                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            leftTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            topTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
                           ),
                           borderData: FlBorderData(show: false),
                           gridData: const FlGridData(show: false),
@@ -130,7 +151,8 @@ class _SalesTrendReportState extends State<SalesTrendReport> {
                                   toY: entry.value.totalRevenue.toDouble(),
                                   color: theme.colorScheme.primary,
                                   width: 16,
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                                  borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(4)),
                                   backDrawRodData: BackgroundBarChartRodData(
                                     show: true,
                                     toY: (maxRevenue * 1.2).toDouble(),

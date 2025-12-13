@@ -10,11 +10,13 @@ class ProductLookupService {
 
   static const String openFoodFactsUrl =
       'https://world.openfoodfacts.org/api/v0/product';
-  static const String upcSearchUrl = 'https://api.upcitemdb.com/prod/trial/lookup';
+  static const String upcSearchUrl =
+      'https://api.upcitemdb.com/prod/trial/lookup';
 
   ProductLookupService() {
     // Configure OpenFoodFacts
-    openfoodfacts.OpenFoodAPIConfiguration.userAgent = openfoodfacts.UserAgent(name: 'Khatabook');
+    openfoodfacts.OpenFoodAPIConfiguration.userAgent =
+        openfoodfacts.UserAgent(name: 'Khatabook');
     openfoodfacts.OpenFoodAPIConfiguration.globalLanguages = [
       openfoodfacts.OpenFoodFactsLanguage.ENGLISH,
     ];
@@ -61,21 +63,25 @@ class ProductLookupService {
   Future<Product?> _lookupOpenFoodFacts(String barcode) async {
     try {
       print('[OpenFoodFacts] Querying $barcode');
-      
+
       final configuration = openfoodfacts.ProductQueryConfiguration(
         barcode,
-        languages: [openfoodfacts.OpenFoodFactsLanguage.ENGLISH, openfoodfacts.OpenFoodFactsLanguage.HINDI],
+        languages: [
+          openfoodfacts.OpenFoodFactsLanguage.ENGLISH,
+          openfoodfacts.OpenFoodFactsLanguage.HINDI
+        ],
         version: openfoodfacts.ProductQueryVersion.v3,
       );
-      
+
       // Fetch product data
-      final result = await openfoodfacts.OpenFoodAPIClient.getProductV3(configuration);
+      final result =
+          await openfoodfacts.OpenFoodAPIClient.getProductV3(configuration);
 
       if (result.product != null) {
         print('[OpenFoodFacts] Found: ${result.product!.productName}');
         return _convertOpenFoodFactsProduct(result.product!);
       }
-      
+
       return null;
     } catch (e) {
       print('[OpenFoodFacts Error] $e');
@@ -94,7 +100,8 @@ class ProductLookupService {
       defaultPrice: 0,
       quantityInStock: 0,
       source: ProductSource.openFoodFacts,
-      images: offProduct.imageFrontUrl != null ? [offProduct.imageFrontUrl!] : [],
+      images:
+          offProduct.imageFrontUrl != null ? [offProduct.imageFrontUrl!] : [],
     );
   }
 
@@ -115,9 +122,11 @@ class ProductLookupService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['code'] == 'OK' && data['items'] != null && (data['items'] as List).isNotEmpty) {
-           final item = data['items'][0];
-           return _convertUpcSearchProduct(item, barcode);
+        if (data['code'] == 'OK' &&
+            data['items'] != null &&
+            (data['items'] as List).isNotEmpty) {
+          final item = data['items'][0];
+          return _convertUpcSearchProduct(item, barcode);
         }
       }
 
@@ -206,7 +215,8 @@ class ProductLookupService {
 
   /// Get product suggestions by partial barcode (for manual entry corrections)
   List<Product> getSuggestionsByPartialBarcode(String partial) {
-    return _db.getAllProducts()
+    return _db
+        .getAllProducts()
         .where((p) => p.barcode.contains(partial))
         .take(5)
         .toList();

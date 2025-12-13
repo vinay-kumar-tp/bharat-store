@@ -16,7 +16,7 @@ class StaffMember {
 }
 
 class StaffScreen extends StatefulWidget {
-  const StaffScreen({Key? key}) : super(key: key);
+  const StaffScreen({super.key});
 
   @override
   State<StaffScreen> createState() => _StaffScreenState();
@@ -41,23 +41,25 @@ class _StaffScreenState extends State<StaffScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-             TextField(
-               controller: nameController,
-               decoration: const InputDecoration(labelText: 'Name'),
-             ),
-             const SizedBox(height: 16),
-             DropdownButtonFormField<String>(
-               value: role,
-               items: ['Admin', 'Manager', 'Cashier'].map((r) => 
-                 DropdownMenuItem(value: r, child: Text(r))
-               ).toList(),
-               onChanged: (val) => role = val!,
-               decoration: const InputDecoration(labelText: 'Role'),
-             ),
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Name'),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              initialValue: role,
+              items: ['Admin', 'Manager', 'Cashier']
+                  .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                  .toList(),
+              onChanged: (val) => role = val!,
+              decoration: const InputDecoration(labelText: 'Role'),
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () {
               if (nameController.text.isNotEmpty) {
@@ -94,10 +96,12 @@ class _StaffScreenState extends State<StaffScreen> {
           return Card(
             child: ListTile(
               leading: CircleAvatar(
-                backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                backgroundColor:
+                    Theme.of(context).colorScheme.primary.withOpacity(0.1),
                 child: Text(member.name[0].toUpperCase()),
               ),
-              title: Text(member.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(member.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(member.role),
               trailing: Switch(
                 value: member.isActive,

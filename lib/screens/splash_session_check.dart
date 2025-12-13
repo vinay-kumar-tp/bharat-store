@@ -5,7 +5,7 @@ import 'home_screen.dart';
 import 'login/login_email_screen.dart';
 
 class SplashSessionCheck extends StatefulWidget {
-  const SplashSessionCheck({Key? key}) : super(key: key);
+  const SplashSessionCheck({super.key});
 
   @override
   State<SplashSessionCheck> createState() => _SplashSessionCheckState();
@@ -21,18 +21,17 @@ class _SplashSessionCheckState extends State<SplashSessionCheck> {
   void _checkSession() async {
     // Wait a bit for smooth UX (optional)
     await Future.delayed(const Duration(seconds: 1));
-    
+
     if (mounted) {
       await context.read<SessionViewModel>().checkActiveSession();
-      
+
       final isLoggedIn = context.read<SessionViewModel>().isLoggedIn;
-      
+
       if (mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (_) => isLoggedIn 
-                ? const HomeScreen() 
-                : const LoginEmailScreen(),
+            builder: (_) =>
+                isLoggedIn ? const HomeScreen() : const LoginEmailScreen(),
           ),
         );
       }
@@ -47,13 +46,15 @@ class _SplashSessionCheckState extends State<SplashSessionCheck> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Your Logo Here
-            Icon(Icons.storefront, size: 80, color: Theme.of(context).primaryColor),
+            Icon(Icons.storefront,
+                size: 80, color: Theme.of(context).primaryColor),
             const SizedBox(height: 16),
-             Text(
+            Text(
               'Bharat Store',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold
-              ),
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
             const CircularProgressIndicator(),
@@ -63,4 +64,3 @@ class _SplashSessionCheckState extends State<SplashSessionCheck> {
     );
   }
 }
-

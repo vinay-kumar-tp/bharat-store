@@ -175,27 +175,24 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                ...transaction.items
-                    .map((item) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${item.productName ?? 'Unknown Product'} x ${item.quantity}',
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                              ),
-                              Text(
-                                item.displayTotal,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w500),
-                              ),
-                            ],
+                ...transaction.items.map((item) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${item.productName ?? 'Unknown Product'} x ${item.quantity}',
+                              style: const TextStyle(fontSize: 14),
+                            ),
                           ),
-                        ))
-                    ,
+                          Text(
+                            item.displayTotal,
+                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
+                    )),
                 const Divider(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,

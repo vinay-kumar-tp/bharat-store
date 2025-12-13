@@ -35,13 +35,13 @@ class PdfExportService {
                         fontSize: 24, fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(height: 4),
                 pw.Text('Analytics Report',
-                    style:
-                        const pw.TextStyle(fontSize: 14, color: PdfColors.grey700)),
+                    style: const pw.TextStyle(
+                        fontSize: 14, color: PdfColors.grey700)),
                 pw.SizedBox(height: 8),
                 pw.Text(
                     'Period: Last $days Days | Generated: ${dateFormat.format(now)}',
-                    style:
-                        const pw.TextStyle(fontSize: 10, color: PdfColors.grey600)),
+                    style: const pw.TextStyle(
+                        fontSize: 10, color: PdfColors.grey600)),
               ],
             ),
           ),
@@ -167,7 +167,8 @@ class PdfExportService {
           pw.SizedBox(height: 8),
           if (lowStock.isEmpty)
             pw.Text('All items well-stocked',
-                style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600))
+                style:
+                    const pw.TextStyle(fontSize: 9, color: PdfColors.grey600))
           else
             pw.Table(
               border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
@@ -240,7 +241,8 @@ class PdfExportService {
           pw.SizedBox(height: 15),
           pw.Center(
               child: pw.Text('Thank you for using Bharat Store Analytics',
-                  style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600))),
+                  style: const pw.TextStyle(
+                      fontSize: 9, color: PdfColors.grey600))),
         ],
       ),
     );

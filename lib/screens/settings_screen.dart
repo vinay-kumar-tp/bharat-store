@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/language_provider.dart';
 import 'store_profile_screen.dart';
+import '../widgets/settings/cloud_sync_card.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -124,6 +125,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: _showPrinterDialog,
           ),
+          const Divider(),
+          _buildSectionHeader('Cloud Sync'), // NEW Section Title
+          const CloudSyncCard(), // NEW Widget
           const Divider(),
           _buildSectionHeader('About'),
           ListTile(

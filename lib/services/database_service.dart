@@ -1,19 +1,27 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../models/product.dart';
+import '../../models/bill.dart';
+import '../../models/bill_item.dart';
+import '../../models/store_profile.dart';
+import 'sync_service.dart';
 
 class DatabaseService {
   static const String productBoxName = 'products';
   static const String cartBoxName = 'cart';
   static const String transactionBoxName = 'transactions';
-  static const String settingsBoxName = 'settings'; // New
+  static const String settingsBoxName = 'settings'; 
+  static const String billsBoxName = 'bills'; 
+  static const String profileBoxName = 'store_profile';
 
   late Box<Product> _productBox;
   late Box<CartItem> _cartBox;
   late Box<Transaction> _transactionBox;
   late Box _settingsBox;
+  late Box<Bill> _billsBox;
+  late Box<StoreProfile> _profileBox;
+  late SyncService _sync;
 
-  Box<Product> get productBox =>
-      _productBox; // Expose for ValueListenableBuilder
+  Box<Product> get productBox => _productBox;
 
   DatabaseService._();
 
@@ -26,43 +34,30 @@ class DatabaseService {
     try {
       await Hive.initFlutter();
 
-      // Register adapters with safe checks
-      try {
-        if (!Hive.isAdapterRegistered(0)) {
-          Hive.registerAdapter(ProductAdapter());
-        }
-      } catch (e) {
-        print('ProductAdapter already registered');
-      }
-
-      try {
-        if (!Hive.isAdapterRegistered(1)) {
-          Hive.registerAdapter(ProductSourceAdapter());
-        }
-      } catch (e) {
-        print('ProductSourceAdapter already registered');
-      }
-
-      try {
-        if (!Hive.isAdapterRegistered(2)) {
-          Hive.registerAdapter(CartItemAdapter());
-        }
-      } catch (e) {
-        print('CartItemAdapter already registered');
-      }
-
-      try {
-        if (!Hive.isAdapterRegistered(3)) {
-          Hive.registerAdapter(TransactionAdapter());
-        }
-      } catch (e) {
-        print('TransactionAdapter already registered');
-      }
+      // Register adapters 
+      // Note: TransactionAdapter (Type 3) is replaced by BillAdapter (Type 3)
+      // If you need legacy Transaction support, migrate data before this.
+      
+      if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(ProductAdapter());
+      if (!Hive.isAdapterRegistered(1)) Hive.registerAdapter(ProductSourceAdapter());
+      if (!Hive.isAdapterRegistered(2)) Hive.registerAdapter(CartItemAdapter());
+      if (!Hive.isAdapterRegistered(3)) Hive.registerAdapter(TransactionAdapter());
+      
+      if (!Hive.isAdapterRegistered(6)) Hive.registerAdapter(BillAdapter());
+      if (!Hive.isAdapterRegistered(7)) Hive.registerAdapter(BillItemAdapter());
+      if (!Hive.isAdapterRegistered(8)) Hive.registerAdapter(StoreProfileAdapter());
 
       _productBox = await Hive.openBox<Product>(productBoxName);
       _cartBox = await Hive.openBox<CartItem>(cartBoxName);
-      _transactionBox = await Hive.openBox<Transaction>(transactionBoxName);
+      _transactionBox = await Hive.openBox<Transaction>(transactionBoxName); 
       _settingsBox = await Hive.openBox(settingsBoxName);
+      
+      _billsBox = await Hive.openBox<Bill>(billsBoxName);
+      _profileBox = await Hive.openBox<StoreProfile>(profileBoxName);
+      
+      _sync = SyncService(this);
+      await _sync.init();
+      
     } catch (e) {
       throw Exception('Failed to initialize database: $e');
     }
@@ -150,6 +145,7 @@ class DatabaseService {
     try {
       product.updatedAt = DateTime.now();
       await _productBox.put(product.id, product);
+      await _sync.pushChanges(type: 'product', data: product);
       return product;
     } catch (e) {
       throw Exception('Failed to save product: $e');
@@ -328,4 +324,26 @@ class DatabaseService {
 
   /// Get transaction count
   int getTransactionCount() => _transactionBox.length;
+
+  // ============ BILL OPERATIONS ============
+
+  Future<void> saveBill(Bill bill) async {
+    await _billsBox.put(bill.billId, bill);
+    await _sync.pushChanges(type: 'bill', data: bill);
+  }
+
+  List<Bill> getAllBills() {
+    // Ensure safety if box not open or empty
+    if (!_billsBox.isOpen) return [];
+    return _billsBox.values.toList()..sort((a, b) => b.datetime.compareTo(a.datetime));
+  }
+
+  // ============ PROFILE OPERATIONS (Model) ============
+
+  Future<void> saveProfile(StoreProfile profile) async {
+    await _profileBox.put('profile', profile);
+    await _sync.pushChanges(type: 'profile', data: profile);
+  }
+
+  StoreProfile? getProfile() => _profileBox.get('profile');
 }

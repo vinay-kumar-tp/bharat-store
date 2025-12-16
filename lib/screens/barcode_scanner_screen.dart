@@ -211,7 +211,8 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(product.name),
+            Text(product.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('ID: ${product.barcode}', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
             const SizedBox(height: 16),
             TextField(
               controller: controller,

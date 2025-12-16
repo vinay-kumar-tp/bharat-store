@@ -15,26 +15,28 @@ class _SplashSessionCheckState extends State<SplashSessionCheck> {
   @override
   void initState() {
     super.initState();
-    _checkSession();
+    _init();
   }
 
-  void _checkSession() async {
-    // Wait a bit for smooth UX (optional)
-    await Future.delayed(const Duration(seconds: 1));
+  Future<void> _init() async {
+    // Minimal delay for frame render
+    await Future.delayed(const Duration(milliseconds: 500)); 
 
-    if (mounted) {
-      await context.read<SessionViewModel>().checkActiveSession();
+    if (!mounted) return;
 
-      final isLoggedIn = context.read<SessionViewModel>().isLoggedIn;
+    final sessionVM = context.read<SessionViewModel>();
+    await sessionVM.checkActiveSession();
 
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) =>
-                isLoggedIn ? const HomeScreen() : const LoginEmailScreen(),
-          ),
-        );
-      }
+    if (!mounted) return;
+
+    if (sessionVM.isLoggedIn) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const LoginEmailScreen()),
+      );
     }
   }
 
@@ -45,18 +47,15 @@ class _SplashSessionCheckState extends State<SplashSessionCheck> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Your Logo Here
-            Icon(Icons.storefront,
-                size: 80, color: Theme.of(context).primaryColor),
-            const SizedBox(height: 16),
+            Icon(Icons.storefront_rounded, size: 80, color: Theme.of(context).primaryColor),
+            const SizedBox(height: 24),
             Text(
               'Bharat Store',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 48),
             const CircularProgressIndicator(),
           ],
         ),

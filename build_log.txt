@@ -1,0 +1,57 @@
+Running Gradle task 'assembleDebug'...                          
+lib/services/database_service.dart:46:62: Error: The method 'BillItemAdapter' isn't defined for the type 'DatabaseService'.
+ - 'DatabaseService' is from 'package:khatabook_barcode/services/database_service.dart' ('lib/services/database_service.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'BillItemAdapter'.
+      if (!Hive.isAdapterRegistered(7)) Hive.registerAdapter(BillItemAdapter());
+                                                             ^^^^^^^^^^^^^^^
+lib/services/sync_service.dart:44:21: Error: The getter 'isPremium' isn't defined for the type 'Map<String, dynamic>'.
+ - 'Map' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'isPremium'.
+    return profile?.isPremium ?? false;
+                    ^^^^^^^^^
+lib/services/supabase_service.dart:24:23: Error: The method 'verifyOtp' isn't defined for the type 'GoTrueClient'.
+ - 'GoTrueClient' is from 'package:gotrue/src/gotrue_client.dart' ('../AppData/Local/Pub/Cache/hosted/pub.dev/gotrue-2.18.0/lib/src/gotrue_client.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'verifyOtp'.
+    await client.auth.verifyOtp(type: OtpType.email, token: token);
+                      ^^^^^^^^^
+lib/models/product.dart:96:10: Error: 'lowStockLimit' isn't an instance field of this class.
+    this.lowStockLimit = 5.0,
+         ^^^^^^^^^^^^^
+lib/models/product.dart:115:22: Error: The getter 'lowStockLimit' isn't defined for the type 'Product'.
+ - 'Product' is from 'package:khatabook_barcode/models/product.dart' ('lib/models/product.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'lowStockLimit'.
+        'threshold': lowStockLimit,
+                     ^^^^^^^^^^^^^
+lib/models/product.dart:179:46: Error: The getter 'lowStockLimit' isn't defined for the type 'Product'.
+ - 'Product' is from 'package:khatabook_barcode/models/product.dart' ('lib/models/product.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'lowStockLimit'.
+        lowStockLimit: lowStockLimit ?? this.lowStockLimit,
+                                             ^^^^^^^^^^^^^
+lib/models/product.dart:193:27: Error: The getter 'lowStockLimit' isn't defined for the type 'Product'.
+ - 'Product' is from 'package:khatabook_barcode/models/product.dart' ('lib/models/product.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'lowStockLimit'.
+    if (quantityInStock < lowStockLimit) return 'Low Stock';
+                          ^^^^^^^^^^^^^
+lib/screens/add_product_screen.dart:82:41: Error: The getter 'lowStockLimit' isn't defined for the type 'Product'.
+ - 'Product' is from 'package:khatabook_barcode/models/product.dart' ('lib/models/product.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'lowStockLimit'.
+          TextEditingController(text: p.lowStockLimit.toString());
+                                        ^^^^^^^^^^^^^
+Target kernel_snapshot_program failed: Exception
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildDebug'.
+> Process 'command 'C:\flutter\bin\flutter.bat'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8s
+Running Gradle task 'assembleDebug'...                              8.6s
+Gradle task assembleDebug failed with exit code 1

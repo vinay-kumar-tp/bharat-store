@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'services/database_service.dart';
+import 'services/supabase_service.dart';
 import 'providers/theme_provider.dart';
 import 'theme/app_theme.dart';
 import 'providers/language_provider.dart';
@@ -13,15 +14,12 @@ import 'screens/splash_session_check.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase (Expects google-services.json in android/app)
-  try {
-    await Firebase.initializeApp();
-  } catch (e) {
-    print("Firebase Init Error: $e");
-  }
-
+  // Create Hive first
   await Hive.initFlutter();
   await Hive.openBox('settings');
+
+  // Supabase Init
+  await SupabaseService.init();
 
   final dbService = DatabaseService();
   await dbService.init(); // Ensure DB service is ready if needed

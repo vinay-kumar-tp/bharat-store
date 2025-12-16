@@ -48,7 +48,18 @@ class _BillingScreenState extends State<BillingScreen> {
     return showDialog<double>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Qty for ${product.name}'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Qty for ${product.name}'),
+            const SizedBox(height: 4),
+            Text(
+              'ID: ${product.barcode}',
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            ),
+          ],
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,

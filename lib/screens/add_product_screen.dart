@@ -147,8 +147,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       final lowStockLimit =
           double.tryParse(_lowStockLimitController.text) ?? 5.0;
 
-      // Generate a unique barcode if not provided (using timestamp)
+      // Use initial barcode (from scanner) if validated, else existing product barcode, else generate new
       final barcode = widget.initialProduct?.barcode ??
+          widget.initialBarcode ??
           'MAN_${DateTime.now().millisecondsSinceEpoch}';
 
       final product = Product(

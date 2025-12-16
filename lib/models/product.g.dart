@@ -35,13 +35,15 @@ class ProductAdapter extends TypeAdapter<Product> {
       nutritionScore: fields[15] as String?,
       ecoScore: fields[16] as String?,
       lowStockLimit: fields[17] as double,
+      lastUpdated: fields[18] as DateTime?,
+      userEmail: fields[19] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Product obj) {
     writer
-      ..writeByte(18)
+      ..writeByte(20)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -77,7 +79,11 @@ class ProductAdapter extends TypeAdapter<Product> {
       ..writeByte(16)
       ..write(obj.ecoScore)
       ..writeByte(17)
-      ..write(obj.lowStockLimit);
+      ..write(obj.lowStockLimit)
+      ..writeByte(18)
+      ..write(obj.lastUpdated)
+      ..writeByte(19)
+      ..write(obj.userEmail);
   }
 
   @override

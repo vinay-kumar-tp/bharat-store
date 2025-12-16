@@ -1,0 +1,2 @@
+const String supabaseUrl = 'https://yunxssxicbfryxwjywou.supabase.co';
+const String supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1bnhzc3hpY2Jmcnl4d2p5d291Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU1NzE3MTAsImV4cCI6MjA4MTE0NzcxMH0.BaMyGzEdBzoMBWOqdGQp_tUKy4oKoUpfgRlyBOqcZP8';

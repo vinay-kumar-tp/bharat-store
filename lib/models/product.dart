@@ -72,6 +72,12 @@ class Product extends HiveObject {
   @HiveField(17)
   double lowStockLimit;
 
+  @HiveField(18)
+  DateTime lastUpdated;
+
+  @HiveField(19)
+  String? userEmail;
+
   Product({
     String? id,
     required this.barcode,
@@ -91,29 +97,46 @@ class Product extends HiveObject {
     this.nutritionScore,
     this.ecoScore,
     this.lowStockLimit = 5.0,
-  }) {
+    DateTime? lastUpdated,
+    this.userEmail,
+  }) : lastUpdated = lastUpdated ?? DateTime.now() {
     this.id = id ?? const Uuid().v4();
     this.createdAt = createdAt ?? DateTime.now();
     this.updatedAt = updatedAt ?? DateTime.now();
   }
 
-  // Convert to JSON for CSV export
+  // Convert to JSON for Supabase/CSV
   Map<String, dynamic> toJson() => {
-        'id': id,
+        'id': id, // Keep local ID if needed, but Supabase ignores if not in schema or let it gen
+        // But for sync, strict Supabase schema:
         'barcode': barcode,
-        'sku': sku,
         'name': name,
-        'brand': brand,
-        'description': description,
+        'selling_price': defaultPrice / 100.0,
+        'cost_price': null, // Add field if needed
+        'qty': quantityInStock,
         'unit': unit,
-        'defaultPrice': defaultPrice,
-        'taxRate': taxRate,
-        'quantityInStock': quantityInStock,
-        'source': source.toString(),
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-        'lowStockLimit': lowStockLimit,
+        'threshold': lowStockLimit,
+        'category': brand,
+        'is_loose': false,
+        'image_url': images.isNotEmpty ? images.first : null,
+        'last_updated': lastUpdated.toIso8601String(),
+        'user_email': userEmail,
       };
+
+  factory Product.fromJson(Map<String, dynamic> json) => Product(
+        barcode: json['barcode'] ?? '',
+        name: json['name'] ?? '',
+        defaultPrice: ((json['selling_price'] ?? 0) * 100).toInt(),
+        quantityInStock: (json['qty'] ?? 0).toDouble(),
+        unit: json['unit'] ?? 'unit',
+        lowStockLimit: (json['threshold'] ?? 5).toDouble(),
+        brand: json['category'],
+        images: json['image_url'] != null ? [json['image_url']] : [],
+        lastUpdated: json['last_updated'] != null ? DateTime.parse(json['last_updated']) : null,
+        userEmail: json['user_email'], 
+        source: ProductSource.manual, // Default for cloud sync
+        id: json['id'], // If we sync UUIDs
+  );
 
   // Copy constructor for updates
   Product copyWith({
@@ -135,6 +158,8 @@ class Product extends HiveObject {
     String? nutritionScore,
     String? ecoScore,
     double? lowStockLimit,
+    DateTime? lastUpdated,
+    String? userEmail,
   }) =>
       Product(
         id: id ?? this.id,
@@ -155,6 +180,8 @@ class Product extends HiveObject {
         nutritionScore: nutritionScore ?? this.nutritionScore,
         ecoScore: ecoScore ?? this.ecoScore,
         lowStockLimit: lowStockLimit ?? this.lowStockLimit,
+        lastUpdated: lastUpdated ?? this.lastUpdated,
+        userEmail: userEmail ?? this.userEmail,
       );
 
   // Format price for display (convert paise to rupees)

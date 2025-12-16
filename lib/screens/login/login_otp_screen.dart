@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/login_viewmodel.dart';
 import '../../providers/session_viewmodel.dart';
-import '../home_screen.dart'; // Redirect to HomeShell on success
+import '../home_screen.dart';
 
 class LoginOtpScreen extends StatefulWidget {
   final String email;
@@ -14,18 +15,22 @@ class LoginOtpScreen extends StatefulWidget {
 }
 
 class _LoginOtpScreenState extends State<LoginOtpScreen> {
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
   @override
+  void initState() {
+    super.initState();
+    // Auto-focus first field
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNodes[0].requestFocus();
+    });
+  }
+
+  @override
   void dispose() {
-    for (var c in _controllers) {
-      c.dispose();
-    }
-    for (var f in _focusNodes) {
-      f.dispose();
-    }
+    for (var c in _controllers) c.dispose();
+    for (var f in _focusNodes) f.dispose();
     super.dispose();
   }
 
@@ -37,10 +42,10 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
     final success = await vm.onOtpSubmit(widget.email, otp);
 
     if (success && mounted) {
-      // Refresh session state
+      // Refresh session state to confirm login
       await context.read<SessionViewModel>().checkActiveSession();
 
-      // Navigate to Home
+      // Navigate
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => const HomeScreen()),
         (route) => false,
@@ -55,7 +60,6 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
       _focusNodes[index - 1].requestFocus();
     }
 
-    // Auto submit if full
     if (_controllers.every((c) => c.text.isNotEmpty)) {
       _verify();
     }
@@ -67,7 +71,10 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Verify Email')),
+      appBar: AppBar(
+        title: const Text('Verification'),
+        centerTitle: true,
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -77,14 +84,13 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
               const SizedBox(height: 24),
               Text(
                 'Enter Verification Code',
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'Sent to ${widget.email}',
-                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                'We sent a code to ${widget.email}',
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 48),
@@ -94,19 +100,21 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: List.generate(6, (index) {
                   return SizedBox(
-                    width: 45,
+                    width: 48,
+                    height: 56,
                     child: TextField(
                       controller: _controllers[index],
                       focusNode: _focusNodes[index],
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
                       maxLength: 1,
-                      style: const TextStyle(
-                          fontSize: 24, fontWeight: FontWeight.bold),
+                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
                         counterText: '',
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        filled: true,
+                        fillColor: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
                       ),
                       onChanged: (val) => _onDigitChanged(index, val),
                     ),
@@ -116,43 +124,41 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
 
               const SizedBox(height: 32),
 
-              // Timer / Resend
-              if (vm.countdown > 0)
-                Text(
-                  'Resend code in ${vm.countdown}s',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.grey),
-                )
-              else
-                TextButton(
-                  onPressed: () => vm.handleResendOtp(widget.email),
-                  child: const Text('Resend Code'),
-                ),
+              // Timer
+              Center(
+                child: vm.countdown > 0
+                    ? Text(
+                        'Resend code in ${vm.countdown}s',
+                        style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
+                      )
+                    : TextButton(
+                        onPressed: () => vm.handleResendOtp(widget.email),
+                        child: const Text('Resend Code'),
+                      ),
+              ),
 
               const Spacer(),
 
-              // Error Message
               if (vm.errorMessage != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
                     vm.errorMessage!,
-                    style: const TextStyle(color: Colors.red),
+                    style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600),
                     textAlign: TextAlign.center,
                   ),
                 ),
 
               SizedBox(
-                height: 50,
+                height: 56,
                 child: FilledButton(
                   onPressed: vm.isLoading ? null : _verify,
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
                   child: vm.isLoading
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2))
-                      : const Text('Verify'),
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text('Verify & Login', style: TextStyle(fontSize: 16)),
                 ),
               ),
             ],

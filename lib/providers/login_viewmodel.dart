@@ -15,7 +15,7 @@ class LoginViewModel extends ChangeNotifier {
   int get countdown => _countdown;
   bool get canResend => _countdown == 0;
 
-  // Step 1: Request OTP
+  /// Step 1: Request OTP
   Future<bool> onEmailSubmit(String email) async {
     _setLoading(true);
     _clearError();
@@ -32,7 +32,7 @@ class LoginViewModel extends ChangeNotifier {
     }
   }
 
-  // Step 2: Verify OTP
+  /// Step 2: Verify OTP
   Future<bool> onOtpSubmit(String email, String otp) async {
     _setLoading(true);
     _clearError();
@@ -81,7 +81,7 @@ class LoginViewModel extends ChangeNotifier {
   }
 
   void _setError(String msg) {
-    _errorMessage = msg;
+    _errorMessage = msg.replaceAll('Exception:', '').trim(); // Clean up message
     notifyListeners();
   }
 

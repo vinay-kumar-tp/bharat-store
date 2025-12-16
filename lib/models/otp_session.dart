@@ -16,7 +16,7 @@ class OtpSession {
   Map<String, dynamic> toMap() {
     return {
       'email': email,
-      'otp': otp, // In production, hash this!
+      'otp': otp,
       'expiresAt': Timestamp.fromDate(expiresAt),
       'attempts': attempts,
     };
